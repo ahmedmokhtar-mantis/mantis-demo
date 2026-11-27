@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MANTIS — Maintenance Management System (Demo v2)</title>
+<title>MANTIS — Maintenance Management System (Demo v3)</title>
 <style>
 :root{
   --navy:#142b3b; --navy2:#1c4b5e; --cream:#f4efe6; --paper:#fffdf8;
@@ -146,23 +146,69 @@ body:not([data-v="home"]) header.top,footer{display:none}
 .alert.bad{display:block;background:#f9e6e1;border:1px solid #e3b8ae;color:#8a2f22}
 .alert.ok{display:block;background:#e5f3ec;border:1px solid #b9dcc8;color:#1f6b45}
 .ro input,.ro select,.ro textarea{background:#f1ede3;color:#555}
+body{margin:0}
+.shell{display:flex;height:100vh;overflow:hidden}
+.shell.flip{flex-direction:row-reverse}
+.side{width:244px;flex:none;background:var(--navy);color:#fff;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden}
+.side .brand3{padding:18px 18px 14px;border-bottom:1px solid rgba(255,255,255,.1)}
+.side .brand3 .mark{font-size:22px;font-weight:700;letter-spacing:5px}
+.side .brand3 .tag{font-size:11px;color:var(--amber);margin-top:3px}
+.side nav{padding:10px 0;flex:1}
+.mi{display:flex;align-items:center;gap:12px;padding:10px 16px;color:#cfe0e6;cursor:pointer;border-left:4px solid transparent;font-size:13.5px;text-decoration:none}
+.shell.flip .mi{border-left:0;border-right:4px solid transparent}
+.mi:hover{background:rgba(255,255,255,.07);color:#fff}
+.mi.on{background:rgba(63,201,181,.14);color:#fff;border-left-color:#3fc9b5;font-weight:600}
+.shell.flip .mi.on{border-right-color:#3fc9b5;border-left-color:transparent}
+.mi svg{flex:none;opacity:.9}
+.mi .ar{display:block;font-size:12px;opacity:.75;margin:0}.mi .ar::before{content:none}
+.mi .lbl{line-height:1.25}
+.side .foot3{padding:12px 14px;border-top:1px solid rgba(255,255,255,.1);display:grid;gap:8px}
+.side .foot3 .btn{font-size:12px;padding:6px 8px}
+.side .foot3 .pill{text-align:center}
+.content{flex:1;overflow:auto;background:var(--cream);position:relative;min-width:0}
+.wh{position:sticky;top:0}
+.wb{position:sticky;bottom:0;left:auto;right:auto}
+.winmain{padding-bottom:30px}
+.ar{display:block;margin:1px 0 0;font-size:.85em;font-weight:400;opacity:.85;unicode-bidi:isolate;line-height:1.35}
+td .ar,.btn.small .ar,option .ar{display:inline;margin-inline-start:6px;font-size:.9em}
+td .ar::before{content:"\00b7";margin-inline-end:6px}
+.side{overflow-x:hidden}.side button .ar,.side .btn .ar,.side .pill .ar{display:block;margin:0}
+.ringbox .ar,.rl .ar{text-align:center}
+.tabs2 a,.lp-tabs button{text-align:center}
+.d3{display:grid;gap:14px}
+.d3 .row6{grid-template-columns:repeat(6,1fr)}
+.d3 .row2{grid-template-columns:3fr 2fr}
+.d3 .row22{grid-template-columns:1fr 1fr}
+.wc{background:#fff;border:1px solid #e7e1d4;border-radius:10px;padding:16px 18px;box-shadow:0 1px 3px rgba(20,43,59,.05)}
+.wc .cardt{font-size:14px;font-weight:600;color:var(--navy);margin:0 0 10px}
+.k3 .label{font-size:11.5px;color:var(--muted);line-height:1.25}
+.k3 .v{font-size:26px;font-weight:700;color:var(--navy);margin-top:6px;line-height:1.1}
+.k3 .v small{font-size:12px;color:var(--muted);font-weight:400;margin-left:3px}
+.k3.warn .v{color:var(--red)}.k3.good .v{color:var(--green)}
+.rings{display:flex;justify-content:space-around;gap:10px;flex-wrap:wrap}
+.ringbox{text-align:center;font-size:12px;color:var(--muted);min-width:110px}
+.ringbox .rl{margin-top:4px;line-height:1.25}
+.dn{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.lg{display:grid;gap:7px;font-size:12.5px}
+.lg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+@media(max-width:1100px){.d3 .row6{grid-template-columns:repeat(3,1fr)}.d3 .row2,.d3 .row22{grid-template-columns:1fr}}
+@media(max-width:800px){
+ .shell{flex-direction:column!important;height:auto;overflow:visible}
+ .side{width:100%;flex-direction:row;align-items:center;overflow-x:auto}
+ .side .brand3{border:0;padding:10px 14px}.side .brand3 .tag{display:none}
+ .side nav{display:flex;padding:0;flex:none}.mi{border-left:0!important;border-right:0!important;border-bottom:3px solid transparent;padding:10px 12px;white-space:nowrap}
+ .mi.on{border-bottom-color:#3fc9b5}.side .foot3{display:none}
+ .content{overflow:visible}.d3 .row6{grid-template-columns:repeat(2,1fr)}
+}
+@media print{.side{display:none}.shell{display:block;height:auto}.content{overflow:visible}}
+.lg .ar,.lg span .ar{display:inline;margin-inline-start:6px;font-size:.95em}.lg .ar::before{content:"\00b7";margin-inline-end:6px}
+.ar{text-align:left;font-size:.9em}.ringbox .ar,.rl .ar{text-align:center}.mi .ar{text-align:left}
+td .btn .ar{display:block;margin:0;font-size:.8em}td [class*=badge] .ar,td [class*=pill] .ar,td .st .ar{display:inline;margin-inline-start:5px}
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="brand">
-    <div class="mark">MANTIS</div>
-    <div class="tag">Think smart. Maintain better.</div>
-  </div>
-  <div class="spacer"></div>
-  <span class="pill">Demo data only</span>
-  <button class="btn ghost" id="resetBtn" title="Restore the original demo records">Reset demo</button>
-</header>
 <div id="app"></div>
-<footer>
-  <div>MANTIS — Maintenance Management System · demo build · all records are fictitious</div>
-  <div>Data is stored in this browser only. Nothing is uploaded.</div>
-</footer>
+
 <div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
 <script>
 /* ============ MANTIS demo — single-file web app ============ */
@@ -241,7 +287,16 @@ function seed(){
     ["WO-0009",dAgo(9),"EQ-1201","CM","Granulator screen wear — replace perforated plate","Medium","T-04","Completed",7,4300],
     ["WO-0010",dAgo(12),"EQ-1302","PM","Dryer fan vibration check and greasing","Low","T-03","Completed",2.5,0],
     ["WO-0011",dAgo(15),"EQ-1001","PM","Reactor agitator gearbox oil change","Medium","T-01","Completed",3,1750],
-    ["WO-0012",dAgo(18),"EQ-1502","CM","Palletizer photo-eye misalignment","Low","T-06","Completed",1.5,0]
+    ["WO-0012",dAgo(18),"EQ-1502","CM","Palletizer photo-eye misalignment","Low","T-06","Completed",1.5,0],
+    ["WO-0013",dAgo(34),"EQ-1004","CM","Slurry pump B impeller replacement","High","T-03","Completed",8,6200],
+    ["WO-0014",dAgo(41),"EQ-1103","PM","Filtrate tank level sensor check","Low","T-06","Completed",1.5,150],
+    ["WO-0015",dAgo(55),"EQ-1301","CM","Dryer burner flame sensor replacement","High","T-05","Completed",4,3400],
+    ["WO-0016",dAgo(63),"EQ-1403","PM","Boiler water treatment check","Medium","T-05","Completed",2,400],
+    ["WO-0017",dAgo(78),"EQ-1202","CM","Screw conveyor gearbox seal","Medium","T-02","Completed",5,2600],
+    ["WO-0018",dAgo(92),"EQ-1001","PM","Reactor agitator seal inspection","Medium","T-01","Completed",3,900],
+    ["WO-0019",dAgo(110),"EQ-1102","CM","Vacuum pump motor rewind","High","T-05","Completed",12,9800],
+    ["WO-0020",dAgo(125),"EQ-1402","PM","Compressor annual service","Medium","T-03","Completed",6,5200],
+    ["WO-0021",dAgo(140),"EQ-1201","PM","Granulator gearbox oil change","Medium","T-01","Completed",4,2100]
   ].map(([id,date,eqId,type,desc,pri,tech,status,hours,cost])=>({id,date,eqId,type,desc,pri,tech,status,hours,cost}));
 
   const pm=[
@@ -291,7 +346,7 @@ function seed(){
 }
 
 /* ---------- state ---------- */
-const KEY="mantis_demo_v2";
+const KEY="mantis_demo_v3";
 let S=null, mem=null;
 function load(){
   try{const raw=localStorage.getItem(KEY);if(raw){S=JSON.parse(raw);normN();return;}}catch(e){}
@@ -375,25 +430,26 @@ const ROUTES=[
   ["reports","Reports"]
 ];
 function parseHash(){return (location.hash||"").replace("#","").split("?")[0].split("/");}
-function currentView(){const p=parseHash()[0];return (ROUTES.some(r=>r[0]===p)||p==="notif"||p==="newnotif")?p:"home";}
+function currentView(){const p=parseHash()[0];return (ROUTES.some(r=>r[0]===p)||p==="notif"||p==="newnotif")?p:"dashboard";}
 function currentArg(){try{return decodeURIComponent(parseHash()[1]||"");}catch(e){return "";}}
 function go(v){location.hash=v;}
 function render(){
   const v=currentView();document.body.dataset.v=v;
   const views={home:viewHome,dashboard:viewDashboard,notifications:viewNotifications,wo:viewWO,
     pm:viewPM,equipment:viewEquipment,breakdowns:viewBD,parts:viewParts,reports:viewReports};
-  let html;
-  if(v==="home")html=viewHome();
-  else if(v==="notif"||v==="newnotif")html=viewNotifScreen();
-  else html=winChrome(TITLES[v])+`<main class="winmain">`+views[v]()+`</main>`+winBar();
-  $("#app").innerHTML=html;
+  let inner;
+  if(v==="home")inner=winChrome("Home")+viewHome();
+  else if(v==="dashboard")inner=viewDashboard();
+  else if(v==="notif"||v==="newnotif")inner=viewNotifScreen();
+  else inner=winChrome(TITLES[v])+`<main class="winmain">`+views[v]()+`</main>`+winBar();
+  const cur=(v==="notif"||v==="newnotif")?"notifications":v;
+  const sc=($("#content")||{}).scrollTop||0;
+  $("#app").innerHTML=shell(inner,cur);
+  biPass($("#app"));
+  const c=$("#content");if(c&&sc&&UI.keepScroll)c.scrollTop=sc;
 }
 
 /* ---------- HOME ---------- */
-const TITLES={dashboard:"Dashboard",notifications:"Notifications",wo:"Work Orders",pm:"PM Plan",equipment:"Equipment",breakdowns:"Breakdowns & RCA",parts:"Spare Parts",reports:"Reports"};
-function winChrome(title,back){return `<div class="wh"><a class="back" href="${back||"#home"}" title="Back">&larr;</a><span class="badge">MANTIS</span><span class="wt">${esc(title)}</span>
-  <a class="wl" href="${location.hash||"#home"}" target="_blank" rel="noopener" title="Open this function in its own browser window">Open in new window &#8599;</a></div>`;}
-function winBar(){return `<div class="wb"><span>Stored in this browser only (demo data)</span><span><a href="#home">Home</a></span></div>`;}
 function setTab(t){UI.tab=t;render();}
 function viewHome(){
   const m=metrics(),tab=UI.tab||"PM Business Process";
@@ -423,60 +479,98 @@ function viewHome(){
     <div class="lp-note">Demo with fictitious data. Everything is saved in this browser only (not shared, not uploaded). Each tile opens its own screen; use the arrow on a tile to open it in a separate browser window.</div>
     <div class="lp-tabs">${Object.keys(G).map(k=>`<button class="${k===tab?"on":""}" onclick="setTab('${k}')">${k}</button>`).join("")}</div>
     <div class="lp-grid">${G[tab].map(tile).join("")}</div>
-  </div><div style="height:70px"></div>
-  <div class="lp-bar"><span>Home</span><span>Tiles: green = built in this demo, grey = planned</span></div>`;
+  </div>
+  <div style="padding:0 18px 20px;font-size:12px;color:var(--muted)" class="small">Tiles: green = built in this demo, grey = planned</div>`;
 }
 function kpi(label,value,foot,cls=""){
   return `<div class="card kpi ${cls}"><div class="label">${label}</div><div class="value">${value}</div><div class="foot">${foot||""}</div></div>`;
 }
 
 /* ---------- DASHBOARD ---------- */
+const DICT={"Think smart. Maintain better.": "فكّر بذكاء. صِن بشكل أفضل.", "Dashboard": "لوحة المؤشرات", "Home": "الرئيسية", "Notifications": "الإشعارات", "Work Orders": "أوامر الشغل", "PM Plan": "خطة الصيانة الوقائية", "Equipment": "المعدات", "Breakdowns & RCA": "الأعطال وتحليل السبب", "Spare Parts": "قطع الغيار", "Reports": "التقارير", "Demo data only": "بيانات تجريبية فقط", "Menu side": "مكان القائمة", "Reset demo": "استرجاع البيانات", "Open in new window ↗": "فتح في نافذة جديدة ↗", "MTBF": "متوسط الزمن بين الأعطال", "MTTR": "متوسط زمن الإصلاح", "Open work orders": "أوامر شغل مفتوحة", "Open notifications": "إشعارات مفتوحة", "Overdue PM": "صيانة وقائية متأخرة", "Low stock parts": "قطع مخزونها قليل", "Reliability indicators": "مؤشرات الاعتمادية", "Availability (90 days)": "الجاهزية (90 يوم)", "PM compliance (30 days)": "الالتزام بالوقائية (30 يوم)", "Reliability (24 h mission)": "الاعتمادية (تشغيل 24 ساعة)", "Reliability = e^(-24 h / MTBF), a convention for a 24 h run.": "الاعتمادية = e^(-24 / MTBF)، اصطلاح لتشغيل 24 ساعة.", "Work orders by status": "أوامر الشغل حسب الحالة", "Open": "مفتوح", "In Progress": "قيد التنفيذ", "Completed": "مكتمل", "Cancelled": "ملغي", "Maintenance cost per month (EGP)": "تكلفة الصيانة شهرياً (جنيه)", "Preventive vs corrective work orders": "وقائية مقابل تصحيحية", "Preventive (PM)": "وقائية", "Corrective": "تصحيحية", "Downtime per month (hours)": "ساعات التوقف شهرياً", "Top equipment by downtime (hours)": "أكثر المعدات توقفاً (ساعات)", "Demo with fictitious data. Everything is saved in this browser only (not shared, not uploaded). Each tile opens its own screen; use the arrow on a tile to open it in a separate browser window.": "عرض ببيانات وهمية. كل شيء محفوظ في هذا المتصفح فقط (غير مشارَك وغير مرفوع). كل مربع يفتح شاشته؛ السهم على المربع يفتحها في نافذة منفصلة.", "PM Business Process": "عمليات الصيانة", "PM Master Data": "البيانات الأساسية", "PM Reports": "تقارير الصيانة", "Create Maintenance Notification": "إنشاء إشعار صيانة", "M1 request, M2 malfunction, M3 activity": "M1 طلب، M2 عطل، M3 نشاط", "built": "جاهز", "Find / Monitor Notifications": "بحث / متابعة الإشعارات", "Search, open, change, cancel": "بحث، فتح، تعديل، إلغاء", "open": "مفتوح", "Plan, start, complete, cancel": "تخطيط، بدء، إنهاء، إلغاء", "Due dates and overdue flags": "مواعيد الاستحقاق والتأخير", "overdue": "متأخر", "Downtime, root cause, action": "التوقف، السبب الجذري، الإجراء", "this month": "هذا الشهر", "Confirm Jobs": "تأكيد الأعمال", "planned": "مخطط", "Display Job List": "عرض قائمة الأعمال", "Schedule Maintenance Plan": "جدولة خطة الصيانة", "Tiles: green = built in this demo, grey = planned": "المربعات: أخضر = جاهز في العرض، رمادي = مخطط", "A problem reported by operations. Open notifications can be turned into a work order.": "مشكلة مُبلَّغ عنها من التشغيل. الإشعار المفتوح يتحول إلى أمر شغل.", "+ New notification": "+ إشعار جديد", "All statuses": "كل الحالات", "Converted": "تحول لأمر شغل", "ID": "الرقم", "Date": "التاريخ", "Description": "الوصف", "Priority": "الأولوية", "Reported by": "المبلّغ", "Status": "الحالة", "Actions": "إجراءات", "High": "عالية", "Medium": "متوسطة", "Low": "منخفضة", "To work order": "إلى أمر شغل", "Cancel": "إلغاء", "Stored in this browser only (demo data)": "محفوظ في هذا المتصفح فقط (بيانات تجريبية)", "Search id, equipment, description": "بحث بالرقم أو المعدة أو الوصف", "Corrective, preventive and emergency jobs with assigned technician and hours.": "أعمال تصحيحية ووقائية وطارئة مع الفني والساعات.", "+ New work order": "+ أمر شغل جديد", "Type": "النوع", "Technician": "الفني", "Hours": "الساعات", "Complete": "إنهاء", "Start": "بدء", "Cost": "التكلفة", "Preventive Maintenance Plan": "خطة الصيانة الوقائية", "Recurring tasks with the next due date. Marking a task done rolls the date forward.": "مهام متكررة بموعد الاستحقاق التالي. عند إنهاء المهمة يتحرك الموعد تلقائياً.", "+ New PM task": "+ مهمة وقائية جديدة", "Task": "المهمة", "Frequency": "التكرار", "Last done": "آخر تنفيذ", "Next due": "الاستحقاق القادم", "Mark done": "تم التنفيذ", "Monthly": "شهري", "Weekly": "أسبوعي", "Quarterly": "ربع سنوي", "Search task or equipment": "بحث بالمهمة أو المعدة", "Equipment Register": "سجل المعدات", "Assets by area, type and criticality, with the open work orders on each.": "المعدات حسب المنطقة والنوع والأهمية مع أوامر الشغل المفتوحة.", "+ New equipment": "+ معدة جديدة", "All areas": "كل المناطق", "Drying": "التجفيف", "Filtration": "الترشيح", "Granulation": "التحبيب", "Packaging": "التعبئة", "Reaction": "التفاعل", "Utilities": "المرافق", "Area": "المنطقة", "Criticality": "الأهمية", "Open WOs": "أوامر مفتوحة", "Static": "ثابتة", "Rotating": "دوّارة", "Running": "تعمل", "Set stopped": "تعيين متوقفة", "Stopped": "متوقفة", "Search id, name, area": "بحث بالرقم أو الاسم أو المنطقة", "Every unplanned stop, its downtime, root cause and the action taken.": "كل توقف غير مخطط، مدته، سببه الجذري والإجراء المتخذ.", "+ Log breakdown": "+ تسجيل عطل", "Failure": "العطل", "Downtime h": "التوقف (ساعة)", "Root cause": "السبب الجذري", "Action taken": "الإجراء المتخذ", "Search equipment, cause, root cause": "بحث بالمعدة أو السبب", "Stock on hand against the minimum level, with stock value.": "المخزون الحالي مقابل الحد الأدنى مع قيمة المخزون.", "+ New part": "+ قطعة جديدة", "Code": "الكود", "Unit": "الوحدة", "On hand": "المتاح", "Min": "الحد الأدنى", "Unit price": "سعر الوحدة", "Value": "القيمة", "Store": "المخزن", "Receive": "استلام", "Issue": "صرف", "Low stock": "مخزون قليل", "Search code, description, location": "بحث بالكود أو الوصف أو المكان", "Generated from the records. Print gives a clean sheet with no menus.": "تُحسب من السجلات. الطباعة تعطي ورقة نظيفة بدون قوائم.", "Print": "طباعة", "Notifications today": "إشعارات اليوم", "New problems reported": "مشاكل جديدة", "Work orders this week": "أوامر شغل الأسبوع", "Breakdowns this week": "أعطال الأسبوع", "Availability": "الجاهزية", "90-day window": "آخر 90 يوم", "Daily report — 27 Nov 2026": "التقرير اليومي — 27 نوفمبر 2026", "Notifications received today and work orders raised today": "إشعارات وأوامر شغل اليوم", "Weekly report — last 7 days": "التقرير الأسبوعي — آخر 7 أيام", "Work orders and breakdowns in the last seven days": "أوامر الشغل والأعطال في آخر سبعة أيام", "Type / failure": "النوع / العطل", "Status or downtime": "الحالة أو التوقف", "KPI": "المؤشر", "Note": "ملاحظة", "90-day average": "متوسط 90 يوم", "PM compliance": "الالتزام بالوقائية", "Last 30 days": "آخر 30 يوم", "At the time of printing": "وقت الطباعة", "Check Entries": "مراجعة البيانات", "Notification:": "الإشعار:", "(assigned on save)": "(يُعطى عند الحفظ)", "System Status:": "حالة النظام:", "New": "جديد", "NOT saved: this notification was changed in another window after you opened it. Close this window and open it again so nothing is overwritten. Your entries are still on screen.": "لم يُحفظ: تم تعديل هذا الإشعار في نافذة أخرى بعد فتحك له. أغلق النافذة وافتحها من جديد حتى لا يُكتب فوق التعديل. بياناتك ما زالت على الشاشة.", "General Data": "بيانات عامة", "Location Data": "بيانات الموقع", "Organizational Data": "بيانات تنظيمية", "Malfunction Data": "بيانات العطل", "Task Data": "بيانات المهمة", "Change History": "سجل التغييرات", "Notification Type": "نوع الإشعار", "M1 Maintenance Request": "M1 طلب صيانة", "M2 Malfunction Report": "M2 بلاغ عطل", "M3 Activity Report": "M3 تقرير نشاط", "Notification Date": "تاريخ الإشعار", "Short Text": "نص قصير", "Long Text": "نص طويل", "Attachment Link": "رابط مرفق", "Equipment ID": "رقم المعدة", "— select —": "— اختر —", "Equipment Name": "اسم المعدة", "Production Area": "منطقة الإنتاج", "Equipment Type": "نوع المعدة", "Reported By": "المبلّغ", "Department": "القسم", "Operations": "التشغيل", "Mechanical": "ميكانيكا", "Electrical": "كهرباء", "Instrumentation": "أجهزة قياس", "Malfunction Start": "بداية العطل", "Breakdown (Yes/No)": "توقف (نعم/لا)", "No": "لا", "Yes": "نعم", "Effect": "التأثير", "No effect": "بدون تأثير", "Production restricted": "إنتاج مقيّد", "Production stopped": "إنتاج متوقف", "The work order link is available after the notification is saved.": "رابط أمر الشغل يظهر بعد حفظ الإشعار.", "No changes recorded yet.": "لا توجد تغييرات مسجلة بعد.", "Changes are recorded in this browser only; no user name is recorded because there is no login.": "التغييرات تُسجل في هذا المتصفح فقط؛ لا يُسجل اسم مستخدم لعدم وجود تسجيل دخول.", "● Unsaved changes": "● تغييرات غير محفوظة", "Save": "حفظ", "e.g. abnormal noise from drive end bearing": "مثال: صوت غير طبيعي من رولمان الطرف", "optional link": "رابط اختياري", "Switch to Display": "التحويل للعرض", "Find another": "بحث عن آخر", "Cancel notification": "إلغاء الإشعار", "Create work order": "إنشاء أمر شغل", "Outstanding": "معلّق", "Work Order ID": "رقم أمر الشغل", "none yet": "لا يوجد بعد", "Order Status": "حالة الأمر", "New work order": "أمر شغل جديد", "Work to be done": "الشغل المطلوب", "New PM task": "مهمة وقائية جديدة", "Create task": "إنشاء المهمة", "e.g. gearbox oil level check": "مثال: فحص مستوى زيت الجيربوكس", "New equipment": "معدة جديدة", "Name": "الاسم", "Add equipment": "إضافة المعدة", "Log a breakdown": "تسجيل عطل", "Downtime (hours)": "التوقف (ساعات)", "Repair cost (EGP)": "تكلفة الإصلاح (جنيه)", "Save breakdown": "حفظ العطل", "e.g. drive end bearing seized": "مثال: تعشيق رولمان الطرف", "why it failed": "سبب العطل", "what was done to prevent a repeat": "ما تم لمنع التكرار", "New spare part": "قطعة غيار جديدة", "Minimum": "الحد الأدنى", "Unit price (EGP)": "سعر الوحدة (جنيه)", "Add part": "إضافة القطعة", "Complete WO-0001": "إنهاء WO-0001", "Hours spent": "الساعات المستغرقة", "Cost (EGP)": "التكلفة (جنيه)", "Completion note": "ملاحظة الإنهاء", "Confirm completion": "تأكيد الإنهاء", "optional": "اختياري", "Tank": "خزان", "Overdue": "متأخر", "OK": "سليم", "h": "ساعة", "Back": "رجوع", "Display": "عرض", "Change": "تعديل", "Create": "إنشاء", "Search": "بحث"};
+const ICONS={home:"<path d='M3 11l9-8 9 8v10H3z'/>",dashboard:"<rect x='3' y='12' width='4' height='9'/><rect x='10' y='7' width='4' height='14'/><rect x='17' y='3' width='4' height='18'/>",notifications:"<path d='M6 9a6 6 0 1 1 12 0c0 4 1.5 5.5 2 6H4c.5-.5 2-2 2-6Z'/><path d='M10 19a2 2 0 0 0 4 0'/>",wo:"<path d='M14 4l6 6-9 9H5v-6l9-9Z'/>",pm:"<rect x='3' y='5' width='18' height='16' rx='2'/><path d='M8 3v4M16 3v4M3 11h18'/>",equipment:"<circle cx='12' cy='12' r='3.2'/><path d='M12 2v3M12 19v3M2 12h3M19 12h3'/>",breakdowns:"<path d='M3 17l5-6 4 3 4-7 5 10'/><path d='M3 21h18'/>",parts:"<path d='M3 8l9-5 9 5-9 5-9-5Z'/><path d='M3 8v8l9 5 9-5V8'/>",reports:"<path d='M6 3h8l4 4v14H6z'/><path d='M9 12h6M9 16h6'/>"};
+const MENU=[["dashboard","Dashboard"],["home","Home"],["notifications","Notifications"],["wo","Work Orders"],["pm","PM Plan"],["equipment","Equipment"],["breakdowns","Breakdowns & RCA"],["parts","Spare Parts"],["reports","Reports"]];
+const TITLES={home:"Home",dashboard:"Dashboard",notifications:"Notifications",wo:"Work Orders",pm:"PM Plan",equipment:"Equipment",breakdowns:"Breakdowns & RCA",parts:"Spare Parts",reports:"Reports"};
+function shell(inner,cur){
+  return `<div class="shell ${UI.flip?"flip":""}"><aside class="side">
+    <div class="brand3"><div class="mark">MANTIS</div><div class="tag">Think smart. Maintain better.</div></div>
+    <nav>${MENU.map(([k,l])=>`<a class="mi ${k===cur?"on":""}" href="#${k}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">${ICONS[k]}</svg><span class="lbl">${l}</span></a>`).join("")}</nav>
+    <div class="foot3"><span class="pill">Demo data only</span><button class="btn ghost" onclick="flipSide()">Menu side</button><button class="btn ghost" onclick="resetAll()">Reset demo</button></div>
+  </aside><section class="content" id="content">${inner}</section></div>`;
+}
+function flipSide(){UI.flip=!UI.flip;render();}
+function winChrome(title,back){return `<div class="wh"><span class="badge">MANTIS</span><span class="wt">${esc(title)}</span>
+  <a class="wl" href="${location.hash||"#home"}" target="_blank" rel="noopener" title="Open this screen in its own browser window">Open in new window &#8599;</a></div>`;}
+function winBar(){return `<div class="wb"><span>Stored in this browser only (demo data)</span><span></span></div>`;}
+/* ---- bilingual pass ---- */
+function tr(k){
+  if(DICT[k])return DICT[k];
+  let m;
+  if((m=k.match(/^(\d+) record\(s\)(?: · (\d+) still open)?$/)))return m[1]+" سجل"+(m[2]?" · "+m[2]+" ما زال مفتوحاً":"");
+  if((m=k.match(/^(\d+) breakdown events$/)))return m[1]+" أعطال";
+  if((m=k.match(/^(\d+) (?:items?|parts?) /)))return null;
+  return null;
+}
+function biPass(root){
+  if(!root)return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];
+  while(w.nextNode())nodes.push(w.currentNode);
+  nodes.forEach(t=>{
+    const raw=t.nodeValue,k=raw.trim();if(!k)return;
+    const p=t.parentNode;if(!p||p.closest("svg")||p.closest(".ar")||p.tagName==="SCRIPT"||p.tagName==="STYLE")return;
+    const ar=tr(k);if(!ar)return;
+    if(p.tagName==="OPTION"){t.nodeValue=raw.replace(k,k+" · "+ar);return;}
+    const sp=document.createElement("span");sp.className="ar";sp.dir="rtl";sp.textContent=ar;
+    p.insertBefore(sp,t.nextSibling);
+  });
+  root.querySelectorAll("[placeholder]").forEach(el=>{const k=el.getAttribute("placeholder"),ar=tr(k);if(ar&&!k.includes("·"))el.setAttribute("placeholder",k+" · "+ar);});
+}
+/* ---- dashboard v3 ---- */
+function ring(pct,label,color){const r=42,c=2*Math.PI*r,p=Math.max(0,Math.min(100,pct));
+  return `<div class="ringbox"><svg viewBox="0 0 100 100" width="112" height="112"><circle cx="50" cy="50" r="${r}" fill="none" stroke="#eee7d9" stroke-width="11"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="${color}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${(c*p/100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 50 50)"/><text x="50" y="56" text-anchor="middle" font-size="19" font-weight="700" fill="#142b3b">${num(p,p%1?1:0)}%</text></svg><div class="rl">${label}</div></div>`;}
+function donut(data){const r=42,c=2*Math.PI*r,tot=data.reduce((a,d)=>a+d.value,0)||1;let off=0;
+  const segs=data.filter(d=>d.value>0).map(d=>{const len=c*d.value/tot;const s=`<circle cx="50" cy="50" r="${r}" fill="none" stroke="${d.color}" stroke-width="16" stroke-dasharray="${len.toFixed(1)} ${(c-len).toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}" transform="rotate(-90 50 50)"><title>${esc(d.label)}: ${d.value}</title></circle>`;off+=len;return s;}).join("");
+  return `<svg viewBox="0 0 100 100" width="150" height="150"><circle cx="50" cy="50" r="${r}" fill="none" stroke="#eee7d9" stroke-width="16"/>${segs}<text x="50" y="56" text-anchor="middle" font-size="20" font-weight="700" fill="#142b3b">${data.reduce((a,d)=>a+d.value,0)}</text></svg>`;}
+function stackBars(months,keys,colors,h=190){const w=520,pad=26,step=(w-pad*2)/months.length,bw=Math.min(38,step-14);
+  const max=Math.max(1,...months.map(m=>keys.reduce((a,k)=>a+m[k],0)));let out="";
+  months.forEach((m,i)=>{let y=h-26;const x=pad+i*step+(step-bw)/2;
+    keys.forEach((k,j)=>{const bh=Math.round((h-50)*m[k]/max);y-=bh;if(bh>0)out+=`<rect x="${x}" y="${y}" width="${bw}" height="${bh}" fill="${colors[j]}"><title>${k}: ${m[k]}</title></rect>`;});
+    out+=`<text x="${x+bw/2}" y="${h-10}" font-size="10" fill="#6b7a83" text-anchor="middle">${esc(m.label)}</text>`;});
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}"><line x1="${pad}" y1="${h-26}" x2="${w-pad}" y2="${h-26}" stroke="#d8d1c3"/>${out}</svg>`;}
 function viewDashboard(){
-  const m=metrics();
-  const woStatus=["Open","In Progress","Completed","Cancelled"].map(s=>({label:s,value:S.workOrders.filter(w=>w.status===s).length,
-    color:s==="Open"?"#b9772a":s==="In Progress"?"#2b6f8f":s==="Completed"?"#1f7a4d":"#a33a2f"}));
-  const months=lastMonths(6).map(mm=>({label:mm.label,value:S.breakdowns.filter(b=>monthKey(b.date)===mm.key).reduce((a,b)=>a+Number(b.down||0),0)}));
-  const areas={};
-  S.breakdowns.forEach(b=>{const a=eqById(b.eqId).area||"—";areas[a]=(areas[a]||0)+Number(b.down||0);});
-  const areaData=Object.entries(areas).sort((a,b)=>b[1]-a[1]).map(([label,value])=>({label,value:Math.round(value*10)/10}));
-  const topEq={};
-  S.breakdowns.forEach(b=>{topEq[b.eqId]=(topEq[b.eqId]||0)+Number(b.down||0);});
-  const top=Object.entries(topEq).sort((a,b)=>b[1]-a[1]).slice(0,5);
-  const recent=[...S.workOrders.map(w=>({d:w.date,t:`${w.id} · ${w.type} · ${eqById(w.eqId).name} · ${w.status}`})),
-    ...S.notifications.map(n=>({d:n.date,t:`${n.id} · notification · ${eqById(n.eqId).name} · ${n.status}`})),
-    ...S.breakdowns.map(b=>({d:b.date,t:`${b.id} · breakdown · ${eqById(b.eqId).name} · ${num(b.down,1)} h`}))]
-    .sort((a,b)=>b.d.localeCompare(a.d)).slice(0,8);
-
-  return `
-  <h1>Dashboard</h1>
-  <p class="sub">Live view of the demo data. Every number is calculated from the records on the other screens.</p>
-  <div class="grid g4">
-    ${kpi("Open notifications",m.openNot,"Waiting for a decision")}
-    ${kpi("Open work orders",m.openWo,"Open or in progress")}
-    ${kpi("Overdue PM",m.overduePm,"Past the due date",m.overduePm?"warn":"good")}
-    ${kpi("PM compliance",m.compliance+"%","Last 30 days",m.compliance>=80?"good":"warn")}
-  </div>
-  <div class="grid g4" style="margin-top:14px">
-    ${kpi("MTBF",num(m.mtbf)+" h","Between breakdowns, 90 days")}
-    ${kpi("MTTR",num(m.mttr,1)+" h","Mean time to repair")}
-    ${kpi("Availability",num(m.avail,1)+"%","90-day window",m.avail>98?"good":"")}
-    ${kpi("Downtime this month",num(m.downMonth,1)+" h",m.bdMonth+" breakdown events",m.bdMonth?"warn":"good")}
-  </div>
-  <div class="grid g2" style="margin-top:18px">
-    <div class="card"><h3>Work orders by status</h3>${hBars(woStatus)}</div>
-    <div class="card"><h3>Downtime by month (hours)</h3>${barChart(months,{color:"#1c4b5e",fmt:v=>num(v)})}</div>
-  </div>
-  <div class="grid g2" style="margin-top:14px">
-    <div class="card"><h3>Downtime by area (hours)</h3>${hBars(areaData,{color:"#b9772a"})}</div>
-    <div class="card"><h3>Top equipment by downtime</h3>
-      <table><thead><tr><th>Equipment</th><th class="right">Hours</th><th class="right">Events</th></tr></thead><tbody>
-      ${top.map(([id,h])=>`<tr><td>${esc(eqById(id).name)}<div class="small">${esc(id)}</div></td><td class="right">${num(h,1)}</td><td class="right">${S.breakdowns.filter(b=>b.eqId===id).length}</td></tr>`).join("")||`<tr><td colspan="3" class="empty">No breakdowns recorded</td></tr>`}
-      </tbody></table></div>
-  </div>
-  <h2>Recent activity</h2>
-  <div class="tablewrap"><table><thead><tr><th style="width:110px">Date</th><th>Record</th></tr></thead><tbody>
-    ${recent.map(r=>`<tr><td class="nowrap">${fmtDate(r.d)}</td><td>${esc(r.t)}</td></tr>`).join("")}
-  </tbody></table></div>`;
+  const m=metrics(),mths=lastMonths(6);
+  const rel=m.mtbf>0?Math.exp(-24/m.mtbf)*100:100;
+  const woS=[["Open","#f2a541"],["In Progress","#2b6f8f"],["Completed","#1f7a4d"],["Cancelled","#a33a2f"]].map(([s,c])=>({label:s,value:S.workOrders.filter(w=>w.status===s).length,color:c}));
+  const cost=mths.map(x=>({label:x.label,value:S.workOrders.filter(w=>w.status==="Completed"&&monthKey(w.date)===x.key).reduce((a,w)=>a+Number(w.cost||0),0)}));
+  const pmcm=mths.map(x=>{const l=S.workOrders.filter(w=>w.status!=="Cancelled"&&monthKey(w.date)===x.key);return {label:x.label,"Preventive (PM)":l.filter(w=>w.type==="PM").length,"Corrective":l.filter(w=>w.type!=="PM").length};});
+  const dt=mths.map(x=>({label:x.label,value:S.breakdowns.filter(b=>monthKey(b.date)===x.key).reduce((a,b)=>a+Number(b.down||0),0)}));
+  const topEq={};S.breakdowns.forEach(b=>{topEq[b.eqId]=(topEq[b.eqId]||0)+Number(b.down||0);});
+  const top=Object.entries(topEq).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([id,v])=>({label:eqById(id).name,value:Math.round(v*10)/10}));
+  const k=(l,v,u,cls)=>`<div class="wc k3 ${cls||""}"><div class="label">${l}</div><div class="v">${v}<small>${u||""}</small></div></div>`;
+  return `<div class="wh"><span class="badge">MANTIS</span><span class="wt">Dashboard</span><a class="wl" href="#dashboard" target="_blank" rel="noopener">Open in new window &#8599;</a></div>
+  <main class="winmain"><div class="d3">
+   <div class="d3 row6" style="display:grid">
+    ${k("MTBF",num(m.mtbf),"h")}${k("MTTR",num(m.mttr,1),"h")}
+    ${k("Open work orders",m.openWo,"")}${k("Open notifications",m.openNot,"")}
+    ${k("Overdue PM",m.overduePm,"",m.overduePm?"warn":"good")}${k("Low stock parts",m.lowParts,"",m.lowParts?"warn":"good")}
+   </div>
+   <div class="d3 row2" style="display:grid">
+    <div class="wc"><div class="cardt">Reliability indicators</div>
+      <div class="rings">${ring(m.avail,"Availability (90 days)",m.avail>=95?"#1f7a4d":"#b9772a")}${ring(m.compliance,"PM compliance (30 days)",m.compliance>=80?"#1f7a4d":"#b9772a")}${ring(rel,"Reliability (24 h mission)","#1c4b5e")}</div>
+      <div class="small" style="margin-top:10px">Reliability = e^(-24 h / MTBF), a convention for a 24 h run.</div></div>
+    <div class="wc"><div class="cardt">Work orders by status</div>
+      <div class="dn">${donut(woS)}<div class="lg">${woS.map(d=>`<div><i style="background:${d.color}"></i>${d.label} <b>${d.value}</b></div>`).join("")}</div></div></div>
+   </div>
+   <div class="d3 row22" style="display:grid">
+    <div class="wc"><div class="cardt">Maintenance cost per month (EGP)</div>${barChart(cost,{color:"#f2a541",fmt:v=>num(v)})}</div>
+    <div class="wc"><div class="cardt">Preventive vs corrective work orders</div>${stackBars(pmcm,["Preventive (PM)","Corrective"],["#1c4b5e","#f2a541"])}
+      <div class="lg" style="display:flex;gap:18px;margin-top:6px"><span><i style="background:#1c4b5e"></i>Preventive (PM)</span><span><i style="background:#f2a541"></i>Corrective</span></div></div>
+   </div>
+   <div class="d3 row22" style="display:grid">
+    <div class="wc"><div class="cardt">Downtime per month (hours)</div>${barChart(dt,{color:"#1c4b5e",fmt:v=>num(v)})}</div>
+    <div class="wc"><div class="cardt">Top equipment by downtime (hours)</div>${hBars(top,{color:"#b9772a"})}</div>
+   </div>
+  </div></main>`;
 }
 
 /* ---------- shared UI state ---------- */
@@ -689,7 +783,7 @@ function viewReports(){
 }
 
 /* ---------- modal ---------- */
-function openModal(html){$("#modal").innerHTML=html;$("#overlay").classList.add("on");}
+function openModal(html){$("#modal").innerHTML=html;biPass($("#modal"));$("#overlay").classList.add("on");}
 function closeModal(){$("#overlay").classList.remove("on");$("#modal").innerHTML="";}
 const eqOptions=sel=>S.equipment.map(e=>`<option value="${e.id}" ${sel===e.id?"selected":""}>${esc(e.id)} — ${esc(e.name)}</option>`).join("");
 const techOptions=sel=>S.techs.map(t=>`<option value="${t.id}" ${sel===t.id?"selected":""}>${esc(t.name)} (${esc(t.trade)})</option>`).join("");
@@ -932,9 +1026,9 @@ function nApplyRO(on){$$("#nform input,#nform select,#nform textarea").forEach(e
 function nToggleRO(){NS.ro=!NS.ro;nApplyRO(NS.ro);$("#nRoBtn").textContent=NS.ro?"Switch to Change":"Switch to Display";}
 function nRead(){const g=i=>($("#nf-"+i)||{}).value||"";return {type:g("type"),date:g("date"),desc:g("desc").trim(),longText:g("longText").trim(),pri:g("pri"),link:g("link").trim(),eqId:g("eqId"),by:g("by").trim()||"Operator",dept:g("dept"),malStart:g("malStart"),bd:g("bd"),effect:g("effect")};}
 function nValidate(v){if(!v.desc)return "Short Text is required (General Data).";if(!v.eqId)return "Equipment ID is required (Location Data).";if(!v.date)return "Notification Date is required.";return "";}
-function nMsg(t,cls){const m=$("#nmsg");m.className="alert "+cls;m.textContent=t;window.scrollTo(0,0);}
+function nMsg(t,cls){const m=$("#nmsg");m.className="alert "+cls;m.textContent=t;(document.getElementById("content")||window).scrollTo(0,0);}
 function nCheck(){const e=nValidate(nRead());e?nMsg(e,"bad"):nMsg("Entries are complete. Nothing is saved until you press Save.","ok");}
-function nBanner(){const b=$("#nbanner");if(b)b.className="alert bad";const m=$("#nmsg");if(m)m.className="alert";window.scrollTo(0,0);}
+function nBanner(){const b=$("#nbanner");if(b)b.className="alert bad";const m=$("#nmsg");if(m)m.className="alert";(document.getElementById("content")||window).scrollTo(0,0);}
 function nSave(){
   sync();if(!NS)return;
   if(NS.ro){nMsg("Display mode: switch to Change to edit.","bad");return;}
@@ -961,14 +1055,14 @@ window.newPart=newPart;window.savePart=savePart;
 window.convertNotif=convertNotif;window.cancelNotif=cancelNotif;window.startWO=startWO;window.cancelWO=cancelWO;
 window.completeWO=completeWO;window.confirmComplete=confirmComplete;window.donePM=donePM;window.toggleEq=toggleEq;window.movePart=movePart;
 
-Object.assign(window,{setTab,nTab,nEq,nDirty,nToggleRO,nCheck,nSave,nCancel,nSetStatus});
+Object.assign(window,{flipSide,setTab,nTab,nEq,nDirty,nToggleRO,nCheck,nSave,nCancel,nSetStatus});
 window.addEventListener("storage",e=>{if(e.key!==KEY)return;sync();const v=currentView();
   if(v==="notif"){const n=S.notifications.find(x=>x.id===currentArg());if(NS&&n&&n.ver!==NS.ver){NS.conflict=true;nBanner();}}
   else if(v!=="newnotif")render();});
 document.addEventListener("click",e=>{if(e.target.id==="overlay")closeModal();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
-window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0);});
-$("#resetBtn").addEventListener("click",()=>{if(confirm("Restore the original demo records? Anything you added will be lost.")){resetDemo();render();}});
+window.addEventListener("hashchange",()=>{render();(document.getElementById("content")||window).scrollTo(0,0);});
+window.resetAll=()=>{if(confirm("Restore the original demo records? Anything you added will be lost. · استرجاع بيانات العرض الأصلية؟ أي إضافات ستُحذف.")){resetDemo();render();}};
 
 load();render();
 })();
