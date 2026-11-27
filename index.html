@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MANTIS — Maintenance Management System (Demo)</title>
+<title>MANTIS — Maintenance Management System (Demo v2)</title>
 <style>
 :root{
   --navy:#142b3b; --navy2:#1c4b5e; --cream:#f4efe6; --paper:#fffdf8;
@@ -97,6 +97,55 @@ footer{border-top:1px solid var(--grid);margin-top:34px;padding:16px 18px;color:
 .bar{height:9px;background:#eee7d9;border-radius:6px;overflow:hidden;min-width:70px}
 .bar>i{display:block;height:100%;background:var(--amber)}
 @media print{header.top,nav.tabs,.toolbar,.btn,footer{display:none!important}body{background:#fff}main{padding:0}}
+body[data-v="home"]{background:linear-gradient(180deg,#f4efe6,#e8e0cf)}
+body:not([data-v="home"]) header.top,footer{display:none}
+.wh{background:var(--navy);color:#fff;display:flex;align-items:center;gap:14px;padding:10px 18px;position:sticky;top:0;z-index:20}
+.wh .back{color:#fff;text-decoration:none;font-size:22px;padding:0 6px;line-height:1}
+.wh .badge{background:#3fc9b5;color:#0f2c2a;font-weight:700;letter-spacing:3px;padding:4px 12px;border-radius:5px;font-size:13px}
+.wh .wt{font-weight:600;font-size:17px}
+.wh .wl{color:#cfe0e6;font-size:12px;margin-left:auto;text-decoration:none;border:1px solid rgba(255,255,255,.3);padding:3px 9px;border-radius:5px}
+.wh .wl:hover{background:rgba(255,255,255,.1)}
+.winmain{max-width:1300px;margin:0 auto;padding:18px 18px 90px}
+.wb{position:fixed;bottom:0;left:0;right:0;background:var(--navy);color:#cfe0e6;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 18px;font-size:12px;z-index:20}
+.wb a{color:#fff}.wb .dirty{color:var(--amber);font-weight:600;margin-right:12px;display:none}
+.wb .acts{display:flex;gap:10px;align-items:center}
+.wb .btn{padding:7px 18px}
+.lp-top{max-width:1300px;margin:0 auto;padding:14px 18px 0}
+.lp-note{background:#fdf6e7;border:1px solid #e8d3a6;border-radius:6px;padding:9px 13px;font-size:12.5px;color:#6b5426;margin:14px 0 0}
+.lp-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 14px}
+.lp-tabs button{font:inherit;cursor:pointer;background:transparent;border:1px solid transparent;color:var(--navy2);padding:8px 16px;border-radius:5px;font-size:14px}
+.lp-tabs button:hover{background:rgba(20,43,59,.06)}
+.lp-tabs button.on{border-color:var(--amber);color:var(--navy);font-weight:600;background:#fff}
+.lp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.lt{position:relative;background:var(--paper);border:1px solid var(--grid);border-top:4px solid var(--navy);border-radius:7px;padding:12px 14px;min-height:136px;cursor:pointer;display:flex;flex-direction:column;transition:.12s}
+.lt:hover{border-top-color:var(--amber);transform:translateY(-2px);box-shadow:0 8px 18px rgba(20,43,59,.12)}
+.lt .t{font-size:14.5px;color:var(--navy);font-weight:600;line-height:1.3}
+.lt .d{font-size:11.5px;color:var(--muted);margin-top:4px}
+.lt .n{margin-top:auto;font-size:30px;font-weight:700;color:var(--navy);line-height:1}
+.lt .n small{font-size:11.5px;font-weight:400;color:var(--muted);margin-left:6px}
+.lt .n.warn{color:var(--red)}
+.lt .bd{position:absolute;right:8px;bottom:8px;font-size:10.5px;padding:1px 8px;border-radius:4px;background:#e7f3ec;color:#1f7a4d}
+.lt .nw{position:absolute;right:8px;top:6px;font-size:13px;color:var(--muted);text-decoration:none;padding:0 4px}
+.lt .nw:hover{color:var(--navy)}
+.lt.off{background:rgba(255,253,248,.55);border-top-color:#cfc8b8;cursor:default}
+.lt.off:hover{transform:none;box-shadow:none}
+.lt.off .t{color:#8a979e}.lt.off .bd{background:#fdf1e0;color:#8a5a12}
+.lp-bar{position:fixed;bottom:0;left:0;right:0;background:var(--navy);color:#cfe0e6;display:flex;justify-content:space-between;gap:12px;padding:10px 18px;font-size:12px}
+.tbar{display:flex;gap:8px;flex-wrap:wrap;background:#e7ebe8;border:1px solid var(--grid);border-radius:6px;padding:9px 12px;margin-bottom:10px}
+.tbar .btn{padding:5px 12px;font-size:13px}
+.info{display:flex;gap:26px;flex-wrap:wrap;font-size:13px;color:var(--muted);padding:6px 4px 10px}
+.info b{color:var(--ink)}
+.tabs2{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--grid);margin-bottom:14px}
+.tabs2 a{padding:10px 14px;font-size:14px;color:var(--ink);text-decoration:none;border-bottom:3px solid transparent;cursor:pointer}
+.tabs2 a:hover{background:rgba(20,43,59,.05)}
+.tabs2 a.on{border-bottom-color:#3fc9b5;font-weight:600;color:var(--navy)}
+.pane{display:none;max-width:900px}.pane.on{display:block}
+.pane h3{font-size:15px;border-bottom:1px solid var(--grid);padding-bottom:6px;margin-bottom:12px}
+.ro-val{padding:7px 9px;background:#eee7d9;border:1px solid var(--grid);border-radius:5px;min-height:34px}
+.alert{border-radius:6px;padding:10px 14px;margin:0 0 12px;font-size:13px;display:none}
+.alert.bad{display:block;background:#f9e6e1;border:1px solid #e3b8ae;color:#8a2f22}
+.alert.ok{display:block;background:#e5f3ec;border:1px solid #b9dcc8;color:#1f6b45}
+.ro input,.ro select,.ro textarea{background:#f1ede3;color:#555}
 </style>
 </head>
 <body>
@@ -109,8 +158,7 @@ footer{border-top:1px solid var(--grid);margin-top:34px;padding:16px 18px;color:
   <span class="pill">Demo data only</span>
   <button class="btn ghost" id="resetBtn" title="Restore the original demo records">Reset demo</button>
 </header>
-<nav class="tabs" id="tabs"></nav>
-<main id="app"></main>
+<div id="app"></div>
 <footer>
   <div>MANTIS — Maintenance Management System · demo build · all records are fictitious</div>
   <div>Data is stored in this browser only. Nothing is uploaded.</div>
@@ -246,14 +294,14 @@ function seed(){
 const KEY="mantis_demo_v2";
 let S=null, mem=null;
 function load(){
-  try{const raw=localStorage.getItem(KEY);if(raw){S=JSON.parse(raw);return;}}catch(e){}
+  try{const raw=localStorage.getItem(KEY);if(raw){S=JSON.parse(raw);normN();return;}}catch(e){}
   if(mem){S=mem;return;}
-  S=seed();save();
+  S=seed();normN();save();
 }
 function save(){
   try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){mem=S;}
 }
-function resetDemo(){S=seed();save();}
+function resetDemo(){S=seed();normN();save();NS=null;}
 
 /* ---------- lookups ---------- */
 const eqById=id=>S.equipment.find(e=>e.id===id)||{id,name:id,area:"—"};
@@ -326,58 +374,57 @@ const ROUTES=[
   ["parts","Spare Parts"],
   ["reports","Reports"]
 ];
-function currentView(){
-  const h=(location.hash||"").replace("#","").split("?")[0];
-  return ROUTES.some(r=>r[0]===h)?h:"home";
-}
+function parseHash(){return (location.hash||"").replace("#","").split("?")[0].split("/");}
+function currentView(){const p=parseHash()[0];return (ROUTES.some(r=>r[0]===p)||p==="notif"||p==="newnotif")?p:"home";}
+function currentArg(){try{return decodeURIComponent(parseHash()[1]||"");}catch(e){return "";}}
 function go(v){location.hash=v;}
-function renderNav(){
-  const cur=currentView();
-  $("#tabs").innerHTML=ROUTES.map(([k,l])=>`<a href="#${k}" class="${k===cur?"active":""}">${l}</a>`).join("");
-}
 function render(){
-  renderNav();
-  const v=currentView();
+  const v=currentView();document.body.dataset.v=v;
   const views={home:viewHome,dashboard:viewDashboard,notifications:viewNotifications,wo:viewWO,
     pm:viewPM,equipment:viewEquipment,breakdowns:viewBD,parts:viewParts,reports:viewReports};
-  $("#app").innerHTML=(views[v]||viewHome)();
-  if(v==="dashboard"){} // charts are inline svg
+  let html;
+  if(v==="home")html=viewHome();
+  else if(v==="notif"||v==="newnotif")html=viewNotifScreen();
+  else html=winChrome(TITLES[v])+`<main class="winmain">`+views[v]()+`</main>`+winBar();
+  $("#app").innerHTML=html;
 }
 
 /* ---------- HOME ---------- */
+const TITLES={dashboard:"Dashboard",notifications:"Notifications",wo:"Work Orders",pm:"PM Plan",equipment:"Equipment",breakdowns:"Breakdowns & RCA",parts:"Spare Parts",reports:"Reports"};
+function winChrome(title,back){return `<div class="wh"><a class="back" href="${back||"#home"}" title="Back">&larr;</a><span class="badge">MANTIS</span><span class="wt">${esc(title)}</span>
+  <a class="wl" href="${location.hash||"#home"}" target="_blank" rel="noopener" title="Open this function in its own browser window">Open in new window &#8599;</a></div>`;}
+function winBar(){return `<div class="wb"><span>Stored in this browser only (demo data)</span><span><a href="#home">Home</a></span></div>`;}
+function setTab(t){UI.tab=t;render();}
 function viewHome(){
-  const m=metrics();
-  const tiles=[
-    ['dashboard',`<svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='#142b3b' stroke-width='1.7'><rect x='3' y='12' width='4' height='9'/><rect x='10' y='7' width='4' height='14'/><rect x='17' y='3' width='4' height='18'/></svg>`,'Dashboard','Live KPIs, charts and recent activity'],
-    ['notifications',`<svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='#142b3b' stroke-width='1.7'><path d='M6 9a6 6 0 1 1 12 0c0 4 1.5 5.5 2 6H4c.5-.5 2-2 2-6Z'/><path d='M10 19a2 2 0 0 0 4 0'/></svg>`,'Notifications','Report a problem, search, convert to a work order'],
-    ['wo',`<svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='#142b3b' stroke-width='1.7'><path d='M14 4l6 6-9 9H5v-6l9-9Z'/><path d='M12 6l6 6'/></svg>`,'Work Orders','Plan, assign, start, complete or cancel jobs'],
-    ['pm',`<svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='#142b3b' stroke-width='1.7'><rect x='3' y='5' width='18' height='16' rx='2'/><path d='M8 3v4M16 3v4M3 11h18'/></svg>`,'PM Plan','Preventive tasks with due dates and overdue flags'],
-    ['equipment',`<svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='#142b3b' stroke-width='1.7'><circle cx='12' cy='12' r='3.2'/><path d='M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2'/></svg>`,'Equipment','Asset register by area, type and criticality'],
-    ['breakdowns',`<svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='#142b3b' stroke-width='1.7'><path d='M3 17l5-6 4 3 4-7 5 10'/><path d='M3 21h18'/></svg>`,'Breakdowns & RCA','Downtime log with root cause and action'],
-    ['parts',`<svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='#142b3b' stroke-width='1.7'><path d='M3 8l9-5 9 5-9 5-9-5Z'/><path d='M3 8v8l9 5 9-5V8'/><path d='M12 13v8'/></svg>`,'Spare Parts','Stock on hand, minimum level and value'],
-    ['reports',`<svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='#142b3b' stroke-width='1.7'><path d='M6 3h8l4 4v14H6z'/><path d='M9 12h6M9 16h6M9 8h3'/></svg>`,'Reports','Daily, weekly and monthly maintenance report'],
-    ['','','','']
-  ].filter(t=>t[0]);
-  return `
-  <div class="card" style="background:linear-gradient(135deg,#142b3b,#1c4b5e);color:#fff;border:none;padding:22px 24px;margin-bottom:18px">
-    <div style="font-size:12px;letter-spacing:3px;color:#f2a541;font-weight:600">MANTIS</div>
-    <div style="font-size:22px;font-weight:700;margin:4px 0 6px">Maintenance Management System</div>
-    <div style="font-size:13px;color:#cfe0e6;max-width:760px">One place for notifications, work orders, preventive maintenance, breakdowns and root cause, spare parts, and the KPIs a maintenance section is judged on. This is a working demo with fictitious data.</div>
-    <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
-      <button class="btn amber" onclick="go('dashboard')">Open dashboard</button>
-      <button class="btn ghost" onclick="go('notifications')">Report a problem</button>
-    </div>
-  </div>
-  <div class="home-tiles">${tiles.map(([k,ic,t,d])=>`
-    <a class="tile" href="#${k}"><div class="ic">${ic}</div><b>${t}</b><span>${d}</span></a>`).join("")}</div>
-  <h2>Where the demo stands today</h2>
-  <div class="grid g4">
-    ${kpi("Open notifications",m.openNot,"Waiting for a decision")}
-    ${kpi("Open work orders",m.openWo,"Open or in progress")}
-    ${kpi("Overdue PM",m.overduePm,"Past the due date",m.overduePm?"warn":"good")}
-    ${kpi("Low stock parts",m.lowParts,"At or below minimum",m.lowParts?"warn":"good")}
-  </div>
-  <div class="note" style="margin-top:16px">Demo only: the records are invented for a generic chemical plant. Nothing here is uploaded anywhere; everything is saved in this browser. Use <b>Reset demo</b> in the header to restore the original records.</div>`;
+  const m=metrics(),tab=UI.tab||"PM Business Process";
+  const G={
+    "PM Business Process":[
+      {k:"newnotif",t:"Create Maintenance Notification",d:"M1 request, M2 malfunction, M3 activity",b:"built"},
+      {k:"notifications",t:"Find / Monitor Notifications",d:"Search, open, change, cancel",n:m.openNot,l:"open"},
+      {k:"wo",t:"Work Orders",d:"Plan, start, complete, cancel",n:m.openWo,l:"open"},
+      {k:"pm",t:"PM Plan",d:"Due dates and overdue flags",n:m.overduePm,l:"overdue",w:m.overduePm>0},
+      {k:"breakdowns",t:"Breakdowns & RCA",d:"Downtime, root cause, action",n:m.bdMonth,l:"this month"},
+      {t:"Confirm Jobs"},{t:"Display Job List"},{t:"Schedule Maintenance Plan"}],
+    "PM Master Data":[
+      {k:"equipment",t:"Equipment",d:"Asset register",n:S.equipment.length,l:"assets"},
+      {k:"parts",t:"Spare Parts",d:"Stock, minimum level, value",n:m.lowParts,l:"low stock",w:m.lowParts>0},
+      {t:"Functional Locations"},{t:"Measuring Points"}],
+    "PM Reports":[
+      {k:"dashboard",t:"Dashboard",d:"KPIs, charts, recent activity",n:num(m.avail,1)+"%",l:"availability, 90 days"},
+      {k:"reports",t:"Maintenance Report",d:"Daily, weekly, monthly"},
+      {t:"Technician Performance"}]
+  };
+  const tile=x=>x.k?`<div class="lt" tabindex="0" role="button" onclick="go('${x.k}')" onkeydown="if(event.key==='Enter')go('${x.k}')">
+      <a class="nw" href="#${x.k}" target="_blank" rel="noopener" title="Open in a new window" onclick="event.stopPropagation()">&#8599;</a>
+      <div class="t">${x.t}</div><div class="d">${x.d||""}</div>
+      ${x.n!==undefined?`<div class="n ${x.w?"warn":""}">${x.n}<small>${x.l||""}</small></div>`:""}${x.b?`<span class="bd">${x.b}</span>`:""}</div>`
+    :`<div class="lt off"><div class="t">${x.t}</div><span class="bd">planned</span></div>`;
+  return `<div class="lp-top">
+    <div class="lp-note">Demo with fictitious data. Everything is saved in this browser only (not shared, not uploaded). Each tile opens its own screen; use the arrow on a tile to open it in a separate browser window.</div>
+    <div class="lp-tabs">${Object.keys(G).map(k=>`<button class="${k===tab?"on":""}" onclick="setTab('${k}')">${k}</button>`).join("")}</div>
+    <div class="lp-grid">${G[tab].map(tile).join("")}</div>
+  </div><div style="height:70px"></div>
+  <div class="lp-bar"><span>Home</span><span>Tiles: green = built in this demo, grey = planned</span></div>`;
 }
 function kpi(label,value,foot,cls=""){
   return `<div class="card kpi ${cls}"><div class="label">${label}</div><div class="value">${value}</div><div class="foot">${foot||""}</div></div>`;
@@ -457,14 +504,14 @@ function viewNotifications(){
     .sort((a,b)=>b.date.localeCompare(a.date));
   return `
   <div class="section-head"><div><h1>Notifications</h1><p class="sub">A problem reported by operations. Open notifications can be turned into a work order.</p></div>
-    <button class="btn primary" onclick="newNotification()">+ New notification</button></div>
+    <button class="btn primary" onclick="go('newnotif')">+ New notification</button></div>
   <div class="toolbar">${searchBox("notifications","Search id, equipment, description")}
     ${filterSel("notifications","status",["Open","Converted","Cancelled"],"All statuses")}
     <span class="small">${rows.length} record(s)</span></div>
   <div class="tablewrap"><table>
     <thead><tr><th>ID</th><th>Date</th><th>Equipment</th><th>Description</th><th>Priority</th><th>Reported by</th><th>Status</th><th>Actions</th></tr></thead>
     <tbody>${rows.map(n=>`<tr>
-      <td class="nowrap"><b>${esc(n.id)}</b></td>
+      <td class="nowrap"><a href="#notif/${esc(n.id)}"><b>${esc(n.id)}</b></a></td>
       <td class="nowrap">${fmtDate(n.date)}</td>
       <td>${esc(eqById(n.eqId).name)}<div class="small">${esc(n.eqId)}</div></td>
       <td>${esc(n.desc)}</td>
@@ -472,7 +519,8 @@ function viewNotifications(){
       <td>${esc(n.by)}</td>
       <td>${statusTag(n.status)}${n.woId?`<div class="small">${esc(n.woId)}</div>`:""}</td>
       <td class="nowrap">${n.status==="Open"
-        ? `<button class="btn small primary" onclick="convertNotif('${n.id}')">To work order</button>
+        ? `<button class="btn small" onclick="go('notif/${n.id}')">Open</button>
+           <button class="btn small primary" onclick="convertNotif('${n.id}')">To work order</button>
            <button class="btn small" onclick="cancelNotif('${n.id}')">Cancel</button>`
         : `<span class="small">—</span>`}</td>
     </tr>`).join("")||`<tr><td colspan="8" class="empty">No notifications match.</td></tr>`}</tbody>
@@ -769,9 +817,9 @@ function savePart(){
 function convertNotif(id){
   const n=S.notifications.find(x=>x.id===id);if(!n||n.status!=="Open")return;
   const wo={id:uid("WO",S.workOrders),date:iso(today()),eqId:n.eqId,type:"CM",desc:n.desc,pri:n.pri,tech:S.techs[0].id,status:"Open",hours:0,cost:0};
-  S.workOrders.push(wo);n.status="Converted";n.woId=wo.id;save();go("wo");
+  S.workOrders.push(wo);n.status="Converted";n.woId=wo.id;n.ver=(n.ver||1)+1;(n.history=n.history||[]).push({when:iso(today())+" "+new Date().toTimeString().slice(0,5),field:"Status",from:"Outstanding",to:"Converted to "+wo.id});NS=null;save();go("wo");
 }
-function cancelNotif(id){const n=S.notifications.find(x=>x.id===id);if(!n)return;n.status="Cancelled";save();render();}
+function cancelNotif(id){const n=S.notifications.find(x=>x.id===id);if(!n)return;n.status="Cancelled";n.ver=(n.ver||1)+1;save();render();}
 function startWO(id){const w=S.workOrders.find(x=>x.id===id);if(!w)return;w.status="In Progress";save();render();}
 function cancelWO(id){const w=S.workOrders.find(x=>x.id===id);if(!w)return;w.status="Cancelled";save();render();}
 function completeWO(id){
@@ -799,6 +847,109 @@ function toggleEq(id){const e=S.equipment.find(x=>x.id===id);if(!e)return;e.stat
 function movePart(code,d){const p=S.parts.find(x=>x.code===code);if(!p)return;
   p.onHand=Math.max(0,p.onHand+d);save();render();}
 
+/* ---------- notification window (create / change / display) ---------- */
+const NT_TYPES=["M1 Maintenance Request","M2 Malfunction Report","M3 Activity Report"];
+const DEPTS=["Operations","Mechanical","Electrical","Instrumentation"];
+const EFFECTS=["No effect","Production restricted","Production stopped"];
+const NLAB={type:"Notification Type",desc:"Short Text",longText:"Long Text",link:"Attachment Link",pri:"Priority",by:"Reported By",date:"Notification Date",eqId:"Equipment ID",dept:"Department",malStart:"Malfunction Start",bd:"Breakdown",effect:"Effect"};
+let NS=null, FLASH="";
+function normN(){S.notifications.forEach(n=>{n.type=n.type||NT_TYPES[1];n.longText=n.longText||"";n.link=n.link||"";n.dept=n.dept||"Operations";n.malStart=n.malStart||"";n.bd=n.bd||"No";n.effect=n.effect||"No effect";n.ver=n.ver||1;n.history=n.history||[];});}
+function sync(){try{const raw=localStorage.getItem(KEY);if(raw){S=JSON.parse(raw);normN();}}catch(e){}}
+function fld(label,inner,full){return `<div class="${full?"full":""}"><label>${label}</label>${inner}</div>`;}
+function sel(id,opts,cur,blank){return `<select id="${id}">${blank?`<option value="">— select —</option>`:""}${opts.map(o=>`<option ${o===cur?"selected":""}>${esc(o)}</option>`).join("")}</select>`;}
+function viewNotifScreen(){
+  const isNew=currentView()==="newnotif", arg=currentArg();
+  const n=isNew?null:S.notifications.find(x=>x.id===arg);
+  if(!isNew&&!n)return winChrome("Notification","#notifications")+`<main class="winmain"><div class="empty">Notification ${esc(arg)} was not found.</div></main>`+winBar();
+  const key=isNew?"new":arg;
+  if(!NS||NS.key!==key)NS={key,ver:n?n.ver:0,dirty:false,conflict:false,ro:!!(n&&n.status!=="Open")};
+  const v=n||{type:NT_TYPES[1],desc:"",longText:"",link:"",pri:"Medium",by:"Shift operator",date:iso(today()),eqId:"",dept:"Operations",malStart:"",bd:"No",effect:"No effect",status:"Open",woId:null,history:[]};
+  const wo=v.woId?S.workOrders.find(w=>w.id===v.woId):null;
+  const title=isNew?"Create Maintenance Notification":"Change Notification: "+v.id;
+  const hist=(v.history||[]).slice().reverse();
+  const flash=FLASH;FLASH="";
+  const html=`
+  <div class="wh"><a class="back" href="#notifications" title="Back to the notification list">&larr;</a><span class="badge">MANTIS</span><span class="wt">${esc(title)}</span>
+    <a class="wl" href="${location.hash}" target="_blank" rel="noopener">Open in new window &#8599;</a></div>
+  <main class="winmain">
+    <div class="tbar">
+      <button class="btn" onclick="nCheck()">Check Entries</button>
+      ${isNew?"":`<button class="btn" id="nRoBtn" onclick="nToggleRO()">${NS.ro?"Switch to Change":"Switch to Display"}</button>
+      <button class="btn" onclick="go('notifications')">Find another</button>
+      <button class="btn" onclick="nSetStatus()" ${v.status!=="Open"?"disabled":""}>Cancel notification</button>
+      <button class="btn" onclick="convertNotif('${v.id}')" ${v.status!=="Open"?"disabled":""}>Create work order</button>`}
+    </div>
+    <div class="info"><span>Notification: <b>${isNew?"(assigned on save)":esc(v.id)}</b></span><span>System Status: <b>${isNew?"New":esc(v.status==="Open"?"Outstanding":v.status)}</b></span>${v.woId?`<span>Work order: <b>${esc(v.woId)}</b></span>`:""}</div>
+    <div class="alert ${NS.conflict?"bad":""}" id="nbanner">NOT saved: this notification was changed in another window after you opened it. Close this window and open it again so nothing is overwritten. Your entries are still on screen.</div>
+    <div class="alert ${flash?"ok":""}" id="nmsg">${esc(flash)}</div>
+    <div class="tabs2" id="ntabs">${[["gen","General Data"],["loc","Location Data"],["org","Organizational Data"],["mal","Malfunction Data"],["task","Task Data"],["hist","Change History"]].map(([k,l],i)=>`<a data-t="${k}" class="${i===0?"on":""}" onclick="nTab('${k}')">${l}</a>`).join("")}</div>
+    <div id="nform" class="${NS.ro?"ro":""}" oninput="nDirty()" onchange="nDirty()">
+      <div class="pane on" id="p-gen"><h3>General Data</h3><div class="form">
+        ${fld("Notification Type",sel("nf-type",NT_TYPES,v.type))}
+        ${fld("Notification Date",`<input type="date" id="nf-date" value="${esc(v.date)}">`)}
+        ${fld("Short Text",`<input type="text" id="nf-desc" maxlength="90" style="min-width:0" value="${esc(v.desc)}" placeholder="e.g. abnormal noise from drive end bearing">`,1)}
+        ${fld("Long Text",`<textarea id="nf-longText">${esc(v.longText)}</textarea>`,1)}
+        ${fld("Priority",sel("nf-pri",["High","Medium","Low"],v.pri))}
+        ${fld("Attachment Link",`<input type="text" id="nf-link" style="min-width:0" value="${esc(v.link)}" placeholder="optional link">`)}
+      </div></div>
+      <div class="pane" id="p-loc"><h3>Location Data</h3><div class="form">
+        ${fld("Equipment ID",`<select id="nf-eqId" onchange="nEq()"><option value="">— select —</option>${eqOptions(v.eqId)}</select>`,1)}
+        ${fld("Equipment Name",`<div class="ro-val" id="nq-name"></div>`)}
+        ${fld("Production Area",`<div class="ro-val" id="nq-area"></div>`)}
+        ${fld("Equipment Type",`<div class="ro-val" id="nq-type"></div>`)}
+        ${fld("Criticality",`<div class="ro-val" id="nq-crit"></div>`)}
+      </div></div>
+      <div class="pane" id="p-org"><h3>Organizational Data</h3><div class="form">
+        ${fld("Reported By",`<input type="text" id="nf-by" style="min-width:0" value="${esc(v.by)}">`)}
+        ${fld("Department",sel("nf-dept",DEPTS,v.dept))}
+      </div></div>
+      <div class="pane" id="p-mal"><h3>Malfunction Data</h3><div class="form">
+        ${fld("Malfunction Start",`<input type="datetime-local" id="nf-malStart" value="${esc(v.malStart)}">`)}
+        ${fld("Breakdown (Yes/No)",sel("nf-bd",["No","Yes"],v.bd))}
+        ${fld("Effect",sel("nf-effect",EFFECTS,v.effect))}
+      </div></div>
+      <div class="pane" id="p-task"><h3>Task Data</h3>
+        ${isNew?`<p class="small">The work order link is available after the notification is saved.</p>`:`<div class="form">
+        ${fld("Work Order ID",`<div class="ro-val">${esc(v.woId||"none yet")}</div>`)}
+        ${fld("Order Status",`<div class="ro-val">${esc(wo?wo.status:"—")}</div>`)}</div>`}
+      </div>
+      <div class="pane" id="p-hist"><h3>Change History</h3>
+        ${hist.length?`<div class="tablewrap"><table><thead><tr><th>When</th><th>Field</th><th>From</th><th>To</th></tr></thead><tbody>${hist.map(h=>`<tr><td class="nowrap">${esc(h.when)}</td><td>${esc(h.field)}</td><td>${esc(h.from)||"—"}</td><td>${esc(h.to)||"—"}</td></tr>`).join("")}</tbody></table></div>`:`<p class="small">No changes recorded yet.</p>`}
+        <p class="small">Changes are recorded in this browser only; no user name is recorded because there is no login.</p>
+      </div>
+    </div>
+  </main>
+  <div class="wb"><span><span class="dirty" id="ndirty">&#9679; Unsaved changes</span>Stored in this browser only (demo data)</span>
+    <span class="acts"><button class="btn ghost" onclick="nCancel()">Cancel</button><button class="btn amber" onclick="nSave()">Save</button></span></div>`;
+  setTimeout(()=>{nEq();if(NS&&NS.ro)nApplyRO(true);},0);
+  return html;
+}
+function nTab(k){$$("#ntabs a").forEach(a=>a.classList.toggle("on",a.dataset.t===k));$$(".pane").forEach(p=>p.classList.toggle("on",p.id==="p-"+k));}
+function nEq(){const e=S.equipment.find(x=>x.id===($("#nf-eqId")||{}).value);const set=(i,t)=>{const el=$("#"+i);if(el)el.textContent=t;};
+  set("nq-name",e?e.name:"—");set("nq-area",e?e.area:"—");set("nq-type",e?e.type:"—");set("nq-crit",e?e.crit:"—");}
+function nDirty(){if(NS){NS.dirty=true;const d=$("#ndirty");if(d)d.style.display="inline";}}
+function nApplyRO(on){$$("#nform input,#nform select,#nform textarea").forEach(el=>el.disabled=on);$("#nform").classList.toggle("ro",on);}
+function nToggleRO(){NS.ro=!NS.ro;nApplyRO(NS.ro);$("#nRoBtn").textContent=NS.ro?"Switch to Change":"Switch to Display";}
+function nRead(){const g=i=>($("#nf-"+i)||{}).value||"";return {type:g("type"),date:g("date"),desc:g("desc").trim(),longText:g("longText").trim(),pri:g("pri"),link:g("link").trim(),eqId:g("eqId"),by:g("by").trim()||"Operator",dept:g("dept"),malStart:g("malStart"),bd:g("bd"),effect:g("effect")};}
+function nValidate(v){if(!v.desc)return "Short Text is required (General Data).";if(!v.eqId)return "Equipment ID is required (Location Data).";if(!v.date)return "Notification Date is required.";return "";}
+function nMsg(t,cls){const m=$("#nmsg");m.className="alert "+cls;m.textContent=t;window.scrollTo(0,0);}
+function nCheck(){const e=nValidate(nRead());e?nMsg(e,"bad"):nMsg("Entries are complete. Nothing is saved until you press Save.","ok");}
+function nBanner(){const b=$("#nbanner");if(b)b.className="alert bad";const m=$("#nmsg");if(m)m.className="alert";window.scrollTo(0,0);}
+function nSave(){
+  sync();if(!NS)return;
+  if(NS.ro){nMsg("Display mode: switch to Change to edit.","bad");return;}
+  const isNew=NS.key==="new",cur=isNew?null:S.notifications.find(x=>x.id===NS.key);
+  if(!isNew&&(!cur||cur.ver!==NS.ver)){NS.conflict=true;nBanner();return;}
+  const v=nRead(),err=nValidate(v);if(err){nMsg(err,"bad");return;}
+  if(isNew){const n=Object.assign({id:uid("NT",S.notifications),status:"Open",woId:null,ver:1,history:[]},v);S.notifications.push(n);save();NS=null;FLASH="Saved as "+n.id+".";go("notif/"+n.id);render();return;}
+  const when=iso(today())+" "+new Date().toTimeString().slice(0,5);
+  Object.keys(NLAB).forEach(k=>{if(String(cur[k]||"")!==String(v[k]||"")){cur.history.push({when,field:NLAB[k],from:String(cur[k]||""),to:String(v[k]||"")});cur[k]=v[k];}});
+  cur.ver++;save();NS=null;FLASH="Saved. Change history updated.";render();
+}
+function nCancel(){if(NS&&NS.dirty&&!confirm("Discard your unsaved entries?"))return;NS=null;go("notifications");}
+function nSetStatus(){sync();const n=S.notifications.find(x=>x.id===(NS||{}).key);if(!n||n.status!=="Open")return;if(n.ver!==NS.ver){NS.conflict=true;nBanner();return;}
+  if(!confirm("Cancel notification "+n.id+"?"))return;n.status="Cancelled";n.ver++;n.history.push({when:iso(today())+" "+new Date().toTimeString().slice(0,5),field:"Status",from:"Outstanding",to:"Cancelled"});save();NS=null;FLASH="Notification cancelled.";render();}
+
 /* ---------- wiring ---------- */
 window.go=go;window.onSearch=(v,val)=>{UI.q[v]=val;render();const el=document.getElementById("q-"+v);
   if(el){el.focus();try{el.setSelectionRange(val.length,val.length);}catch(e){}}};
@@ -810,6 +961,10 @@ window.newPart=newPart;window.savePart=savePart;
 window.convertNotif=convertNotif;window.cancelNotif=cancelNotif;window.startWO=startWO;window.cancelWO=cancelWO;
 window.completeWO=completeWO;window.confirmComplete=confirmComplete;window.donePM=donePM;window.toggleEq=toggleEq;window.movePart=movePart;
 
+Object.assign(window,{setTab,nTab,nEq,nDirty,nToggleRO,nCheck,nSave,nCancel,nSetStatus});
+window.addEventListener("storage",e=>{if(e.key!==KEY)return;sync();const v=currentView();
+  if(v==="notif"){const n=S.notifications.find(x=>x.id===currentArg());if(NS&&n&&n.ver!==NS.ver){NS.conflict=true;nBanner();}}
+  else if(v!=="newnotif")render();});
 document.addEventListener("click",e=>{if(e.target.id==="overlay")closeModal();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
 window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0);});
