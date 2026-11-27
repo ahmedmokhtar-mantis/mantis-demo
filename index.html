@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MANTIS — Maintenance Management System (Demo)</title>
+<style>
+:root{
+  --navy:#142b3b; --navy2:#1c4b5e; --cream:#f4efe6; --paper:#fffdf8;
+  --amber:#f2a541; --amber-dark:#b9772a; --grid:#d8d1c3; --ink:#22313a;
+  --muted:#6b7a83; --green:#1f7a4d; --red:#a33a2f; --blue:#2b6f8f;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--cream);color:var(--ink);font:14px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--navy2)}
+header.top{background:var(--navy);color:#fff;padding:14px 22px 12px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.brand .mark{font-size:24px;font-weight:700;letter-spacing:5px;color:#fff}
+.brand .tag{font-size:12px;color:var(--amber);letter-spacing:.4px}
+.spacer{flex:1}
+.pill{font-size:11px;letter-spacing:.6px;text-transform:uppercase;background:rgba(242,165,65,.18);color:var(--amber);border:1px solid rgba(242,165,65,.5);padding:3px 9px;border-radius:20px}
+.btn{font:inherit;cursor:pointer;border:1px solid var(--grid);background:#fff;color:var(--ink);padding:7px 13px;border-radius:5px}
+.btn:hover{background:#fbf7ee}
+.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.primary:hover{background:var(--navy2)}
+.btn.amber{background:var(--amber);border-color:var(--amber);color:#3a2607;font-weight:600}
+.btn.small{padding:4px 9px;font-size:12px}
+.btn.ghost{background:transparent;border-color:rgba(255,255,255,.35);color:#fff}
+.btn.ghost:hover{background:rgba(255,255,255,.1)}
+nav.tabs{background:#fff;border-bottom:1px solid var(--grid);padding:0 18px;display:flex;gap:2px;overflow-x:auto}
+nav.tabs a{padding:11px 14px;font-size:13px;color:var(--muted);text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap}
+nav.tabs a:hover{color:var(--navy)}
+nav.tabs a.active{color:var(--navy);border-bottom-color:var(--amber);font-weight:600}
+main{max-width:1300px;margin:0 auto;padding:20px 18px 60px}
+h1{font-size:20px;margin:0 0 4px;color:var(--navy)}
+h2{font-size:16px;margin:22px 0 10px;color:var(--navy)}
+h3{font-size:14px;margin:0 0 8px;color:var(--navy2)}
+.sub{color:var(--muted);font-size:13px;margin:0 0 16px}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+@media(max-width:1000px){.g4{grid-template-columns:repeat(2,1fr)}.g3,.g2{grid-template-columns:1fr}}
+@media(max-width:560px){.g4{grid-template-columns:1fr}}
+.card{background:var(--paper);border:1px solid var(--grid);border-radius:7px;padding:14px 16px}
+.kpi .label{font-size:11.5px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted)}
+.kpi .value{font-size:27px;font-weight:700;color:var(--navy);line-height:1.15;margin-top:4px}
+.kpi .foot{font-size:11.5px;color:var(--muted);margin-top:3px}
+.kpi.warn .value{color:var(--red)}
+.kpi.good .value{color:var(--green)}
+table{width:100%;border-collapse:collapse;font-size:12.5px;background:#fff}
+th{background:var(--navy);color:#fff;text-align:left;padding:8px 9px;font-weight:600;font-size:11.5px;letter-spacing:.3px;white-space:nowrap}
+td{padding:7px 9px;border-bottom:1px solid #e9e3d7;vertical-align:top}
+tbody tr:nth-child(even){background:#fbf8f1}
+tbody tr:hover{background:#f6efe0}
+.tablewrap{overflow-x:auto;border:1px solid var(--grid);border-radius:7px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+input[type=text],input[type=date],input[type=number],select,textarea{font:inherit;padding:7px 9px;border:1px solid var(--grid);border-radius:5px;background:#fff;color:var(--ink)}
+input[type=text]{min-width:280px}
+td .btn+.btn{margin-left:5px}
+textarea{width:100%;min-height:64px;resize:vertical}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;border:1px solid transparent;white-space:nowrap}
+.t-open{background:#fdf1e0;color:#8a5a12;border-color:#ecd3a6}
+.t-prog{background:#e6f0f5;color:#1d5b7a;border-color:#b9d4e1}
+.t-done{background:#e7f3ec;color:#1f7a4d;border-color:#bcdcc9}
+.t-cancel{background:#f2eaea;color:#8a3a31;border-color:#dcc3bf}
+.t-hi{background:#fbe9e6;color:#a33a2f;border-color:#e8c2bc}
+.t-med{background:#fdf1e0;color:#8a5a12;border-color:#ecd3a6}
+.t-lo{background:#eef1f2;color:#4d5c64;border-color:#d3dade}
+.empty{padding:26px;text-align:center;color:var(--muted);font-size:13px}
+.overlay{position:fixed;inset:0;background:rgba(20,43,59,.45);display:none;align-items:flex-start;justify-content:center;padding:40px 16px;z-index:50;overflow:auto}
+.overlay.on{display:flex}
+.modal{background:var(--paper);border-radius:9px;max-width:620px;width:100%;padding:20px 22px;box-shadow:0 18px 50px rgba(0,0,0,.3)}
+.modal h3{font-size:17px;margin-bottom:14px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form .full{grid-column:1/-1}
+.form label{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);margin-bottom:4px}
+.form input,.form select,.form textarea{width:100%}
+.modal .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.legend{display:flex;gap:16px;font-size:11.5px;color:var(--muted);margin-top:8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.note{background:#fdf6e7;border:1px solid #e8d3a6;border-radius:6px;padding:10px 13px;font-size:12.5px;color:#6b5426;margin:0 0 16px}
+.home-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:900px){.home-tiles{grid-template-columns:1fr}}
+.tile{background:var(--paper);border:1px solid var(--grid);border-radius:8px;padding:16px;cursor:pointer;transition:.12s;text-decoration:none;color:inherit;display:block}
+.tile:hover{border-color:var(--amber);transform:translateY(-1px);box-shadow:0 6px 16px rgba(20,43,59,.08)}
+.tile .ic{font-size:19px;margin-bottom:8px}
+.tile b{display:block;color:var(--navy);font-size:14px;margin-bottom:3px}
+.tile span{font-size:12px;color:var(--muted)}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 10px}
+.section-head h2{margin:0}
+footer{border-top:1px solid var(--grid);margin-top:34px;padding:16px 18px;color:var(--muted);font-size:11.5px;display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
+.small{font-size:11.5px;color:var(--muted)}
+.right{text-align:right}
+.nowrap{white-space:nowrap}
+.bar{height:9px;background:#eee7d9;border-radius:6px;overflow:hidden;min-width:70px}
+.bar>i{display:block;height:100%;background:var(--amber)}
+@media print{header.top,nav.tabs,.toolbar,.btn,footer{display:none!important}body{background:#fff}main{padding:0}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="mark">MANTIS</div>
+    <div class="tag">Think smart. Maintain better.</div>
+  </div>
+  <div class="spacer"></div>
+  <span class="pill">Demo data only</span>
+  <button class="btn ghost" id="resetBtn" title="Restore the original demo records">Reset demo</button>
+</header>
+<nav class="tabs" id="tabs"></nav>
+<main id="app"></main>
+<footer>
+  <div>MANTIS — Maintenance Management System · demo build · all records are fictitious</div>
+  <div>Data is stored in this browser only. Nothing is uploaded.</div>
+</footer>
+<div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
+<script>
+/* ============ MANTIS demo — single-file web app ============ */
+(function(){
+"use strict";
+/* ---------- helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(4,"0");
+const today=()=>new Date();
+const iso=d=>{const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");};
+const dAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d);};
+const dAhead=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d);};
+const monthKey=s=>String(s).slice(0,7);
+const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const fmtDate=s=>{if(!s)return "—";const p=String(s).split("-");return p.length===3?`${+p[2]} ${MONTHS[+p[1]-1]} ${p[0]}`:s;};
+const num=(n,d=0)=>Number(n||0).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const uid=(prefix,list)=>prefix+"-"+pad((list.reduce((m,x)=>Math.max(m,parseInt(String(x.id).split("-")[1])||0),0))+1);
+
+/* ---------- seed data (fictitious demo plant) ---------- */
+function seed(){
+  const eq=[
+    ["EQ-1001","Reactor R-101","Reaction","Static","A"],
+    ["EQ-1002","Reactor R-102","Reaction","Static","A"],
+    ["EQ-1003","Slurry Pump P-201A","Reaction","Rotating","A"],
+    ["EQ-1004","Slurry Pump P-201B","Reaction","Rotating","B"],
+    ["EQ-1101","Belt Filter BF-301","Filtration","Rotating","A"],
+    ["EQ-1102","Vacuum Pump VP-302","Filtration","Rotating","B"],
+    ["EQ-1103","Filtrate Tank T-303","Filtration","Static","C"],
+    ["EQ-1201","Granulator G-401","Granulation","Rotating","A"],
+    ["EQ-1202","Screw Conveyor SC-402","Granulation","Rotating","B"],
+    ["EQ-1203","Bucket Elevator BE-403","Granulation","Rotating","B"],
+    ["EQ-1301","Rotary Dryer D-501","Drying","Rotating","A"],
+    ["EQ-1302","Dryer Fan F-502","Drying","Rotating","A"],
+    ["EQ-1303","Cyclone C-503","Drying","Static","B"],
+    ["EQ-1401","Cooling Tower CT-601","Utilities","Rotating","B"],
+    ["EQ-1402","Air Compressor AC-602","Utilities","Rotating","A"],
+    ["EQ-1403","Boiler B-603","Utilities","Static","A"],
+    ["EQ-1404","Chiller CH-604","Utilities","Rotating","B"],
+    ["EQ-1501","Bagging Machine BM-701","Packaging","Rotating","B"],
+    ["EQ-1502","Palletizer PL-702","Packaging","Rotating","C"],
+    ["EQ-1503","Dust Collector DC-703","Packaging","Static","C"]
+  ].map(([id,name,area,type,crit])=>({id,name,area,type,crit,status:"Running"}));
+
+  const techs=[
+    {id:"T-01",name:"H. Salem",trade:"Mechanical"},
+    {id:"T-02",name:"M. Fathy",trade:"Mechanical"},
+    {id:"T-03",name:"A. Nabil",trade:"Rotating equipment"},
+    {id:"T-04",name:"S. Kamal",trade:"Welding / static"},
+    {id:"T-05",name:"R. Adel",trade:"Electrical"},
+    {id:"T-06",name:"K. Mostafa",trade:"Instrumentation"}
+  ];
+
+  const notifications=[
+    ["NT-0001",dAgo(0),"EQ-1301","Abnormal noise from dryer drive end bearing","High","Shift operator","Open"],
+    ["NT-0002",dAgo(0),"EQ-1402","Compressor unloading frequently, pressure unstable","Medium","Control room","Open"],
+    ["NT-0003",dAgo(1),"EQ-1003","Pump mechanical seal leaking, small drip","High","Field operator","Converted"],
+    ["NT-0004",dAgo(1),"EQ-1501","Bagging weight out of tolerance on 3 bags","Medium","QC","Open"],
+    ["NT-0005",dAgo(2),"EQ-1102","Vacuum pump high vibration reading","High","Field operator","Converted"],
+    ["NT-0006",dAgo(3),"EQ-1202","Conveyor belt tracking to the right side","Low","Shift operator","Converted"],
+    ["NT-0007",dAgo(4),"EQ-1404","Chiller low refrigerant pressure alarm","Medium","Control room","Cancelled"],
+    ["NT-0008",dAgo(5),"EQ-1503","Dust collector pulse valves not firing","Low","Field operator","Converted"]
+  ].map(([id,date,eqId,desc,pri,by,status])=>({id,date,eqId,desc,pri,by,status,woId:null}));
+  notifications[2].woId="WO-0003";notifications[4].woId="WO-0004";notifications[5].woId="WO-0005";notifications[7].woId="WO-0006";
+
+  const workOrders=[
+    ["WO-0001",dAgo(0),"EQ-1301","CM","Replace dryer drive-end bearing, check alignment","High","T-02","In Progress",3.5,0],
+    ["WO-0002",dAgo(0),"EQ-1402","CM","Inspect unloading valve and pilot line","Medium","T-03","Open",0,0],
+    ["WO-0003",dAgo(1),"EQ-1003","CM","Replace mechanical seal on slurry pump A","High","T-01","Completed",4.5,1800],
+    ["WO-0004",dAgo(2),"EQ-1102","CM","Align vacuum pump coupling, check bearings","High","T-03","Completed",6,950],
+    ["WO-0005",dAgo(3),"EQ-1202","CM","Adjust conveyor belt tracking and clean rollers","Low","T-02","Completed",2,0],
+    ["WO-0006",dAgo(5),"EQ-1503","CM","Replace dust collector solenoid valves","Low","T-06","Completed",3,1080],
+    ["WO-0007",dAgo(6),"EQ-1401","PM","Cooling tower monthly PM — fans, basin, dosing","Medium","T-01","Completed",4,0],
+    ["WO-0008",dAgo(7),"EQ-1403","PM","Boiler quarterly inspection — burner, controls","High","T-05","Completed",5,0],
+    ["WO-0009",dAgo(9),"EQ-1201","CM","Granulator screen wear — replace perforated plate","Medium","T-04","Completed",7,4300],
+    ["WO-0010",dAgo(12),"EQ-1302","PM","Dryer fan vibration check and greasing","Low","T-03","Completed",2.5,0],
+    ["WO-0011",dAgo(15),"EQ-1001","PM","Reactor agitator gearbox oil change","Medium","T-01","Completed",3,1750],
+    ["WO-0012",dAgo(18),"EQ-1502","CM","Palletizer photo-eye misalignment","Low","T-06","Completed",1.5,0]
+  ].map(([id,date,eqId,type,desc,pri,tech,status,hours,cost])=>({id,date,eqId,type,desc,pri,tech,status,hours,cost}));
+
+  const pm=[
+    ["PM-0001","EQ-1001","Agitator gearbox oil level and sampling","Monthly",dAgo(28),dAhead(2)],
+    ["PM-0002","EQ-1003","Mechanical seal flush check","Monthly",dAgo(35),dAgo(5)],
+    ["PM-0003","EQ-1101","Belt filter cloth wash and tension","Weekly",dAgo(6),dAhead(1)],
+    ["PM-0004","EQ-1201","Granulator blades inspection","Monthly",dAgo(12),dAhead(18)],
+    ["PM-0005","EQ-1301","Dryer trunnion greasing","Monthly",dAgo(40),dAgo(10)],
+    ["PM-0006","EQ-1302","Fan bearing vibration reading","Weekly",dAgo(3),dAhead(4)],
+    ["PM-0007","EQ-1402","Compressor air filter and oil separator","Quarterly",dAgo(70),dAhead(20)],
+    ["PM-0008","EQ-1403","Boiler safety valve test","Quarterly",dAgo(80),dAhead(10)],
+    ["PM-0009","EQ-1404","Chiller condenser cleaning","Quarterly",dAgo(20),dAhead(70)],
+    ["PM-0010","EQ-1501","Bagging scale calibration check","Monthly",dAgo(25),dAhead(5)]
+  ].map(([id,eqId,task,freq,lastDone,nextDue])=>({id,eqId,task,freq,lastDone,nextDue}));
+
+  const bd=[
+    ["BD-0001",dAgo(2),"EQ-1102","Bearing wear",4.0,"Insufficient lubrication interval","Interval changed to 2 weeks"],
+    ["BD-0002",dAgo(9),"EQ-1201","Screen plate wear",7.0,"Abrasive product, past life","Screen life tracking added"],
+    ["BD-0003",dAgo(16),"EQ-1402","Unloader valve stuck",3.0,"Air quality — moisture carryover","Trap and filter reviewed"],
+    ["BD-0004",dAgo(24),"EQ-1301","Drive bearing failure",11.0,"Misalignment after previous repair","Alignment procedure added"],
+    ["BD-0005",dAgo(38),"EQ-1003","Seal leak",4.5,"Dry running during startup","Startup checklist updated"],
+    ["BD-0006",dAgo(47),"EQ-1502","Photo-eye fault",1.5,"Dust on sensor","Cleaning added to shift routine"],
+    ["BD-0007",dAgo(55),"EQ-1101","Cloth tracking",5.0,"Roller seized","Roller replaced, greasing added"],
+    ["BD-0008",dAgo(66),"EQ-1404","Low refrigerant pressure",6.0,"Small leak at flange","Leak repaired, pressure logged"],
+    ["BD-0009",dAgo(78),"EQ-1202","Belt torn",8.0,"Foreign object in product","Magnet and screen added"],
+    ["BD-0010",dAgo(95),"EQ-1403","Burner lockout",2.5,"Flame sensor dirty","Cleaning interval set"],
+    ["BD-0011",dAgo(110),"EQ-1302","Fan vibration",3.5,"Imbalance from product build-up","Cleaning added"],
+    ["BD-0012",dAgo(125),"EQ-1002","Agitator coupling",5.5,"Coupling insert worn","Insert replaced, spare stocked"],
+    ["BD-0013",dAgo(140),"EQ-1501","Scale drift",2.0,"Load cell drift","Calibration frequency raised"],
+    ["BD-0014",dAgo(158),"EQ-1102","Vacuum loss",4.0,"Seal water line blocked","Strainer added"]
+  ].map(([id,date,eqId,cause,down,root,action])=>({id,date,eqId,cause,down,root,action,cost:Math.round(down*450)}));
+
+  const parts=[
+    ["SP-1001","Bearing 22216 E","pcs",4,2,1450,"Store A-01"],
+    ["SP-1002","Mechanical seal, slurry pump","set",1,2,3800,"Store A-02"],
+    ["SP-1003","Conveyor belt 800 mm (m)","m",18,10,620,"Store B-01"],
+    ["SP-1004","Filter cloth, belt filter","pcs",3,2,2100,"Store A-03"],
+    ["SP-1005","Solenoid valve 24 VDC","pcs",6,4,540,"Store C-02"],
+    ["SP-1006","Compressor air filter","pcs",2,2,890,"Store C-01"],
+    ["SP-1007","Gear oil ISO VG 220 (20 L)","can",5,3,1750,"Store D-01"],
+    ["SP-1008","Dryer drive bearing 23120","pcs",0,1,2650,"Store A-01"],
+    ["SP-1009","Screen plate, granulator","pcs",2,1,4300,"Store B-02"],
+    ["SP-1010","Load cell 100 kg","pcs",1,1,5200,"Store C-03"]
+  ].map(([code,name,unit,onHand,min,price,loc])=>({code,name,unit,onHand,min,price,loc}));
+
+  return {equipment:eq,techs,notifications,workOrders,pm,breakdowns:bd,parts};
+}
+
+/* ---------- state ---------- */
+const KEY="mantis_demo_v2";
+let S=null, mem=null;
+function load(){
+  try{const raw=localStorage.getItem(KEY);if(raw){S=JSON.parse(raw);return;}}catch(e){}
+  if(mem){S=mem;return;}
+  S=seed();save();
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){mem=S;}
+}
+function resetDemo(){S=seed();save();}
+
+/* ---------- lookups ---------- */
+const eqById=id=>S.equipment.find(e=>e.id===id)||{id,name:id,area:"—"};
+const techName=id=>(S.techs.find(t=>t.id===id)||{}).name||id||"—";
+const isOverdue=p=>p.nextDue<iso(today());
+const daysTo=s=>Math.round((new Date(s+"T00:00:00")-new Date(iso(today())+"T00:00:00"))/86400000);
+
+/* ---------- derived ---------- */
+function metrics(){
+  const t=iso(today());
+  const openNot=S.notifications.filter(n=>n.status==="Open").length;
+  const openWo=S.workOrders.filter(w=>w.status==="Open"||w.status==="In Progress").length;
+  const overduePm=S.pm.filter(isOverdue).length;
+  const d90=dAgo(90);
+  const bd90=S.breakdowns.filter(b=>b.date>=d90);
+  const down90=bd90.reduce((a,b)=>a+Number(b.down||0),0);
+  const opHours=90*24;
+  const mtbf=bd90.length?opHours/bd90.length:0;
+  const mttr=bd90.length?down90/bd90.length:0;
+  const avail=opHours?((opHours-down90)/opHours)*100:100;
+  const pmDone30=S.pm.filter(p=>p.lastDone>=dAgo(30)).length;
+  const pmDue30=S.pm.filter(p=>p.nextDue<=dAhead(30)).length;
+  const compliance=pmDue30?Math.min(100,Math.round(pmDone30/pmDue30*100)):100;
+  const monthBd=S.breakdowns.filter(b=>monthKey(b.date)===monthKey(t));
+  return {openNot,openWo,overduePm,mtbf,mttr,avail,compliance,
+    bdMonth:monthBd.length,downMonth:monthBd.reduce((a,b)=>a+Number(b.down||0),0),
+    lowParts:S.parts.filter(p=>p.onHand<=p.min).length,
+    woDone30:S.workOrders.filter(w=>w.status==="Completed"&&w.date>=dAgo(30)).length};
+}
+
+/* ---------- tiny SVG charts ---------- */
+function barChart(data,{h=170,color="#142b3b",fmt=v=>num(v)}={}){
+  const w=520,pad=26,bw=Math.max(8,Math.min(46,(w-pad*2)/Math.max(1,data.length)-12));
+  const max=Math.max(1,...data.map(d=>d.value));
+  const step=(w-pad*2)/Math.max(1,data.length);
+  let bars="",labels="";
+  data.forEach((d,i)=>{
+    const bh=Math.round((h-46)*d.value/max);
+    const x=pad+i*step+(step-bw)/2, y=h-26-bh;
+    bars+=`<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="2" fill="${color}"><title>${esc(d.label)}: ${fmt(d.value)}</title></rect>`;
+    bars+=`<text x="${x+bw/2}" y="${y-5}" font-size="10" fill="#6b7a83" text-anchor="middle">${fmt(d.value)}</text>`;
+    labels+=`<text x="${x+bw/2}" y="${h-10}" font-size="10" fill="#6b7a83" text-anchor="middle">${esc(d.label)}</text>`;
+  });
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img"><line x1="${pad}" y1="${h-26}" x2="${w-pad}" y2="${h-26}" stroke="#d8d1c3"/>${bars}${labels}</svg>`;
+}
+function hBars(data,{color="#142b3b"}={}){
+  const max=Math.max(1,...data.map(d=>d.value));
+  return `<div style="display:grid;gap:9px;margin-top:4px">`+data.map(d=>`
+    <div style="display:grid;grid-template-columns:120px 1fr 42px;align-items:center;gap:10px">
+      <div style="font-size:12px;color:#4d5c64">${esc(d.label)}</div>
+      <div class="bar"><i style="width:${Math.round(d.value/max*100)}%;background:${d.color||color}"></i></div>
+      <div style="font-size:12px;text-align:right;color:#142b3b;font-weight:600">${num(d.value)}</div>
+    </div>`).join("")+`</div>`;
+}
+function lastMonths(n){
+  const out=[];const d=new Date();d.setDate(1);
+  for(let i=n-1;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);out.push({key:x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0"),label:MONTHS[x.getMonth()]});}
+  return out;
+}
+
+/* ---------- router ---------- */
+const ROUTES=[
+  ["home","Home"],
+  ["dashboard","Dashboard"],
+  ["notifications","Notifications"],
+  ["wo","Work Orders"],
+  ["pm","PM Plan"],
+  ["equipment","Equipment"],
+  ["breakdowns","Breakdowns & RCA"],
+  ["parts","Spare Parts"],
+  ["reports","Reports"]
+];
+function currentView(){
+  const h=(location.hash||"").replace("#","").split("?")[0];
+  return ROUTES.some(r=>r[0]===h)?h:"home";
+}
+function go(v){location.hash=v;}
+function renderNav(){
+  const cur=currentView();
+  $("#tabs").innerHTML=ROUTES.map(([k,l])=>`<a href="#${k}" class="${k===cur?"active":""}">${l}</a>`).join("");
+}
+function render(){
+  renderNav();
+  const v=currentView();
+  const views={home:viewHome,dashboard:viewDashboard,notifications:viewNotifications,wo:viewWO,
+    pm:viewPM,equipment:viewEquipment,breakdowns:viewBD,parts:viewParts,reports:viewReports};
+  $("#app").innerHTML=(views[v]||viewHome)();
+  if(v==="dashboard"){} // charts are inline svg
+}
+
+/* ---------- HOME ---------- */
+function viewHome(){
+  const m=metrics();
+  const tiles=[
+    ['dashboard',`<svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='#142b3b' stroke-width='1.7'><rect x='3' y='12' width='4' height='9'/><rect x='10' y='7' width='4' height='14'/><rect x='17' y='3' width='4' height='18'/></svg>`,'Dashboard','Live KPIs, charts and recent activity'],
+    ['notifications',`<svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='#142b3b' stroke-width='1.7'><path d='M6 9a6 6 0 1 1 12 0c0 4 1.5 5.5 2 6H4c.5-.5 2-2 2-6Z'/><path d='M10 19a2 2 0 0 0 4 0'/></svg>`,'Notifications','Report a problem, search, convert to a work order'],
+    ['wo',`<svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='#142b3b' stroke-width='1.7'><path d='M14 4l6 6-9 9H5v-6l9-9Z'/><path d='M12 6l6 6'/></svg>`,'Work Orders','Plan, assign, start, complete or cancel jobs'],
+    ['pm',`<svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='#142b3b' stroke-width='1.7'><rect x='3' y='5' width='18' height='16' rx='2'/><path d='M8 3v4M16 3v4M3 11h18'/></svg>`,'PM Plan','Preventive tasks with due dates and overdue flags'],
+    ['equipment',`<svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='#142b3b' stroke-width='1.7'><circle cx='12' cy='12' r='3.2'/><path d='M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2'/></svg>`,'Equipment','Asset register by area, type and criticality'],
+    ['breakdowns',`<svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='#142b3b' stroke-width='1.7'><path d='M3 17l5-6 4 3 4-7 5 10'/><path d='M3 21h18'/></svg>`,'Breakdowns & RCA','Downtime log with root cause and action'],
+    ['parts',`<svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='#142b3b' stroke-width='1.7'><path d='M3 8l9-5 9 5-9 5-9-5Z'/><path d='M3 8v8l9 5 9-5V8'/><path d='M12 13v8'/></svg>`,'Spare Parts','Stock on hand, minimum level and value'],
+    ['reports',`<svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='#142b3b' stroke-width='1.7'><path d='M6 3h8l4 4v14H6z'/><path d='M9 12h6M9 16h6M9 8h3'/></svg>`,'Reports','Daily, weekly and monthly maintenance report'],
+    ['','','','']
+  ].filter(t=>t[0]);
+  return `
+  <div class="card" style="background:linear-gradient(135deg,#142b3b,#1c4b5e);color:#fff;border:none;padding:22px 24px;margin-bottom:18px">
+    <div style="font-size:12px;letter-spacing:3px;color:#f2a541;font-weight:600">MANTIS</div>
+    <div style="font-size:22px;font-weight:700;margin:4px 0 6px">Maintenance Management System</div>
+    <div style="font-size:13px;color:#cfe0e6;max-width:760px">One place for notifications, work orders, preventive maintenance, breakdowns and root cause, spare parts, and the KPIs a maintenance section is judged on. This is a working demo with fictitious data.</div>
+    <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+      <button class="btn amber" onclick="go('dashboard')">Open dashboard</button>
+      <button class="btn ghost" onclick="go('notifications')">Report a problem</button>
+    </div>
+  </div>
+  <div class="home-tiles">${tiles.map(([k,ic,t,d])=>`
+    <a class="tile" href="#${k}"><div class="ic">${ic}</div><b>${t}</b><span>${d}</span></a>`).join("")}</div>
+  <h2>Where the demo stands today</h2>
+  <div class="grid g4">
+    ${kpi("Open notifications",m.openNot,"Waiting for a decision")}
+    ${kpi("Open work orders",m.openWo,"Open or in progress")}
+    ${kpi("Overdue PM",m.overduePm,"Past the due date",m.overduePm?"warn":"good")}
+    ${kpi("Low stock parts",m.lowParts,"At or below minimum",m.lowParts?"warn":"good")}
+  </div>
+  <div class="note" style="margin-top:16px">Demo only: the records are invented for a generic chemical plant. Nothing here is uploaded anywhere; everything is saved in this browser. Use <b>Reset demo</b> in the header to restore the original records.</div>`;
+}
+function kpi(label,value,foot,cls=""){
+  return `<div class="card kpi ${cls}"><div class="label">${label}</div><div class="value">${value}</div><div class="foot">${foot||""}</div></div>`;
+}
+
+/* ---------- DASHBOARD ---------- */
+function viewDashboard(){
+  const m=metrics();
+  const woStatus=["Open","In Progress","Completed","Cancelled"].map(s=>({label:s,value:S.workOrders.filter(w=>w.status===s).length,
+    color:s==="Open"?"#b9772a":s==="In Progress"?"#2b6f8f":s==="Completed"?"#1f7a4d":"#a33a2f"}));
+  const months=lastMonths(6).map(mm=>({label:mm.label,value:S.breakdowns.filter(b=>monthKey(b.date)===mm.key).reduce((a,b)=>a+Number(b.down||0),0)}));
+  const areas={};
+  S.breakdowns.forEach(b=>{const a=eqById(b.eqId).area||"—";areas[a]=(areas[a]||0)+Number(b.down||0);});
+  const areaData=Object.entries(areas).sort((a,b)=>b[1]-a[1]).map(([label,value])=>({label,value:Math.round(value*10)/10}));
+  const topEq={};
+  S.breakdowns.forEach(b=>{topEq[b.eqId]=(topEq[b.eqId]||0)+Number(b.down||0);});
+  const top=Object.entries(topEq).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const recent=[...S.workOrders.map(w=>({d:w.date,t:`${w.id} · ${w.type} · ${eqById(w.eqId).name} · ${w.status}`})),
+    ...S.notifications.map(n=>({d:n.date,t:`${n.id} · notification · ${eqById(n.eqId).name} · ${n.status}`})),
+    ...S.breakdowns.map(b=>({d:b.date,t:`${b.id} · breakdown · ${eqById(b.eqId).name} · ${num(b.down,1)} h`}))]
+    .sort((a,b)=>b.d.localeCompare(a.d)).slice(0,8);
+
+  return `
+  <h1>Dashboard</h1>
+  <p class="sub">Live view of the demo data. Every number is calculated from the records on the other screens.</p>
+  <div class="grid g4">
+    ${kpi("Open notifications",m.openNot,"Waiting for a decision")}
+    ${kpi("Open work orders",m.openWo,"Open or in progress")}
+    ${kpi("Overdue PM",m.overduePm,"Past the due date",m.overduePm?"warn":"good")}
+    ${kpi("PM compliance",m.compliance+"%","Last 30 days",m.compliance>=80?"good":"warn")}
+  </div>
+  <div class="grid g4" style="margin-top:14px">
+    ${kpi("MTBF",num(m.mtbf)+" h","Between breakdowns, 90 days")}
+    ${kpi("MTTR",num(m.mttr,1)+" h","Mean time to repair")}
+    ${kpi("Availability",num(m.avail,1)+"%","90-day window",m.avail>98?"good":"")}
+    ${kpi("Downtime this month",num(m.downMonth,1)+" h",m.bdMonth+" breakdown events",m.bdMonth?"warn":"good")}
+  </div>
+  <div class="grid g2" style="margin-top:18px">
+    <div class="card"><h3>Work orders by status</h3>${hBars(woStatus)}</div>
+    <div class="card"><h3>Downtime by month (hours)</h3>${barChart(months,{color:"#1c4b5e",fmt:v=>num(v)})}</div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h3>Downtime by area (hours)</h3>${hBars(areaData,{color:"#b9772a"})}</div>
+    <div class="card"><h3>Top equipment by downtime</h3>
+      <table><thead><tr><th>Equipment</th><th class="right">Hours</th><th class="right">Events</th></tr></thead><tbody>
+      ${top.map(([id,h])=>`<tr><td>${esc(eqById(id).name)}<div class="small">${esc(id)}</div></td><td class="right">${num(h,1)}</td><td class="right">${S.breakdowns.filter(b=>b.eqId===id).length}</td></tr>`).join("")||`<tr><td colspan="3" class="empty">No breakdowns recorded</td></tr>`}
+      </tbody></table></div>
+  </div>
+  <h2>Recent activity</h2>
+  <div class="tablewrap"><table><thead><tr><th style="width:110px">Date</th><th>Record</th></tr></thead><tbody>
+    ${recent.map(r=>`<tr><td class="nowrap">${fmtDate(r.d)}</td><td>${esc(r.t)}</td></tr>`).join("")}
+  </tbody></table></div>`;
+}
+
+/* ---------- shared UI state ---------- */
+const UI={q:{},f:{}};
+function searchBox(view,ph){return `<input type="text" id="q-${view}" value="${esc(UI.q[view]||"")}" placeholder="${ph}" oninput="onSearch('${view}',this.value)">`;}
+function filterSel(view,name,options,allLabel){
+  const cur=UI.f[view+"."+name]||"";
+  return `<select onchange="onFilter('${view}','${name}',this.value)">
+    <option value="">${allLabel}</option>
+    ${options.map(o=>`<option value="${esc(o)}" ${cur===o?"selected":""}>${esc(o)}</option>`).join("")}</select>`;
+}
+function statusTag(s){
+  const cls=s==="Open"?"t-open":s==="In Progress"?"t-prog":s==="Completed"?"t-done":s==="Converted"?"t-prog":s==="Cancelled"?"t-cancel":"t-lo";
+  return `<span class="tag ${cls}">${esc(s)}</span>`;
+}
+function priTag(p){return `<span class="tag ${p==="High"?"t-hi":p==="Medium"?"t-med":"t-lo"}">${esc(p)}</span>`;}
+
+/* ---------- NOTIFICATIONS ---------- */
+function viewNotifications(){
+  const q=(UI.q.notifications||"").toLowerCase();
+  const fs=UI.f["notifications.status"]||"";
+  const rows=S.notifications
+    .filter(n=>!fs||n.status===fs)
+    .filter(n=>!q||[n.id,n.desc,eqById(n.eqId).name,n.by,n.eqId].join(" ").toLowerCase().includes(q))
+    .sort((a,b)=>b.date.localeCompare(a.date));
+  return `
+  <div class="section-head"><div><h1>Notifications</h1><p class="sub">A problem reported by operations. Open notifications can be turned into a work order.</p></div>
+    <button class="btn primary" onclick="newNotification()">+ New notification</button></div>
+  <div class="toolbar">${searchBox("notifications","Search id, equipment, description")}
+    ${filterSel("notifications","status",["Open","Converted","Cancelled"],"All statuses")}
+    <span class="small">${rows.length} record(s)</span></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>ID</th><th>Date</th><th>Equipment</th><th>Description</th><th>Priority</th><th>Reported by</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>${rows.map(n=>`<tr>
+      <td class="nowrap"><b>${esc(n.id)}</b></td>
+      <td class="nowrap">${fmtDate(n.date)}</td>
+      <td>${esc(eqById(n.eqId).name)}<div class="small">${esc(n.eqId)}</div></td>
+      <td>${esc(n.desc)}</td>
+      <td>${priTag(n.pri)}</td>
+      <td>${esc(n.by)}</td>
+      <td>${statusTag(n.status)}${n.woId?`<div class="small">${esc(n.woId)}</div>`:""}</td>
+      <td class="nowrap">${n.status==="Open"
+        ? `<button class="btn small primary" onclick="convertNotif('${n.id}')">To work order</button>
+           <button class="btn small" onclick="cancelNotif('${n.id}')">Cancel</button>`
+        : `<span class="small">—</span>`}</td>
+    </tr>`).join("")||`<tr><td colspan="8" class="empty">No notifications match.</td></tr>`}</tbody>
+  </table></div>`;
+}
+
+/* ---------- WORK ORDERS ---------- */
+function viewWO(){
+  const q=(UI.q.wo||"").toLowerCase();
+  const fs=UI.f["wo.status"]||"";
+  const rows=S.workOrders
+    .filter(w=>!fs||w.status===fs)
+    .filter(w=>!q||[w.id,w.desc,eqById(w.eqId).name,techName(w.tech),w.type].join(" ").toLowerCase().includes(q))
+    .sort((a,b)=>b.date.localeCompare(a.date));
+  const open=rows.filter(w=>w.status==="Open"||w.status==="In Progress").length;
+  return `
+  <div class="section-head"><div><h1>Work Orders</h1><p class="sub">Corrective, preventive and emergency jobs with assigned technician and hours.</p></div>
+    <button class="btn primary" onclick="newWO()">+ New work order</button></div>
+  <div class="toolbar">${searchBox("wo","Search id, equipment, description")}
+    ${filterSel("wo","status",["Open","In Progress","Completed","Cancelled"],"All statuses")}
+    <span class="small">${rows.length} record(s) · ${open} still open</span></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>ID</th><th>Date</th><th>Type</th><th>Equipment</th><th>Description</th><th>Priority</th><th>Technician</th><th class="right">Hours</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>${rows.map(w=>`<tr>
+      <td class="nowrap"><b>${esc(w.id)}</b></td>
+      <td class="nowrap">${fmtDate(w.date)}</td>
+      <td>${esc(w.type)}</td>
+      <td>${esc(eqById(w.eqId).name)}<div class="small">${esc(w.eqId)}</div></td>
+      <td>${esc(w.desc)}</td>
+      <td>${priTag(w.pri)}</td>
+      <td class="nowrap">${esc(techName(w.tech))}</td>
+      <td class="right">${w.hours?num(w.hours,1):"—"}</td>
+      <td>${statusTag(w.status)}</td>
+      <td class="nowrap">${w.status==="Open"?`<button class="btn small" onclick="startWO('${w.id}')">Start</button>`:""}
+        ${w.status==="In Progress"?`<button class="btn small primary" onclick="completeWO('${w.id}')">Complete</button>`:""}
+        ${(w.status==="Open"||w.status==="In Progress")?`<button class="btn small" onclick="cancelWO('${w.id}')">Cancel</button>`:`<span class="small">—</span>`}</td>
+    </tr>`).join("")||`<tr><td colspan="10" class="empty">No work orders match.</td></tr>`}</tbody>
+  </table></div>`;
+}
+
+/* ---------- PM ---------- */
+function viewPM(){
+  const q=(UI.q.pm||"").toLowerCase();
+  const rows=S.pm.filter(p=>!q||[p.id,p.task,eqById(p.eqId).name,p.freq].join(" ").toLowerCase().includes(q))
+    .sort((a,b)=>a.nextDue.localeCompare(b.nextDue));
+  const over=rows.filter(isOverdue).length;
+  return `
+  <div class="section-head"><div><h1>Preventive Maintenance Plan</h1><p class="sub">Recurring tasks with the next due date. Marking a task done rolls the date forward.</p></div>
+    <button class="btn primary" onclick="newPM()">+ New PM task</button></div>
+  <div class="toolbar">${searchBox("pm","Search task or equipment")}
+    <span class="small">${rows.length} task(s) · <b style="color:#a33a2f">${over} overdue</b></span></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>ID</th><th>Equipment</th><th>Task</th><th>Frequency</th><th>Last done</th><th>Next due</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>${rows.map(p=>{const d=daysTo(p.nextDue);const st=d<0?`<span class="tag t-hi">Overdue ${Math.abs(d)} d</span>`:d<=3?`<span class="tag t-med">Due in ${d} d</span>`:`<span class="tag t-done">OK</span>`;
+      return `<tr><td class="nowrap"><b>${esc(p.id)}</b></td>
+      <td>${esc(eqById(p.eqId).name)}<div class="small">${esc(p.eqId)}</div></td>
+      <td>${esc(p.task)}</td><td>${esc(p.freq)}</td>
+      <td class="nowrap">${fmtDate(p.lastDone)}</td><td class="nowrap">${fmtDate(p.nextDue)}</td>
+      <td>${st}</td>
+      <td class="nowrap"><button class="btn small primary" onclick="donePM('${p.id}')">Mark done</button></td></tr>`;}).join("")||`<tr><td colspan="8" class="empty">No PM tasks match.</td></tr>`}</tbody>
+  </table></div>`;
+}
+
+/* ---------- EQUIPMENT ---------- */
+function viewEquipment(){
+  const q=(UI.q.equipment||"").toLowerCase();
+  const fa=UI.f["equipment.area"]||"";
+  const areas=[...new Set(S.equipment.map(e=>e.area))].sort();
+  const rows=S.equipment.filter(e=>!fa||e.area===fa)
+    .filter(e=>!q||[e.id,e.name,e.area,e.type].join(" ").toLowerCase().includes(q));
+  return `
+  <div class="section-head"><div><h1>Equipment Register</h1><p class="sub">Assets by area, type and criticality, with the open work orders on each.</p></div>
+    <button class="btn primary" onclick="newEquipment()">+ New equipment</button></div>
+  <div class="toolbar">${searchBox("equipment","Search id, name, area")}
+    ${filterSel("equipment","area",areas,"All areas")}
+    <span class="small">${rows.length} asset(s)</span></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>ID</th><th>Equipment</th><th>Area</th><th>Type</th><th>Criticality</th><th>Status</th><th class="right">Open WOs</th><th>Actions</th></tr></thead>
+    <tbody>${rows.map(e=>{const openW=S.workOrders.filter(w=>w.eqId===e.id&&(w.status==="Open"||w.status==="In Progress")).length;
+      return `<tr><td class="nowrap"><b>${esc(e.id)}</b></td><td>${esc(e.name)}</td><td>${esc(e.area)}</td>
+      <td>${esc(e.type)}</td><td><span class="tag ${e.crit==="A"?"t-hi":e.crit==="B"?"t-med":"t-lo"}">${esc(e.crit)}</span></td>
+      <td><span class="tag ${e.status==="Running"?"t-done":"t-cancel"}">${esc(e.status)}</span></td>
+      <td class="right">${openW}</td>
+      <td class="nowrap"><button class="btn small" onclick="toggleEq('${e.id}')">${e.status==="Running"?"Set stopped":"Set running"}</button></td></tr>`;}).join("")||`<tr><td colspan="8" class="empty">No equipment matches.</td></tr>`}</tbody>
+  </table></div>`;
+}
+
+/* ---------- BREAKDOWNS ---------- */
+function viewBD(){
+  const q=(UI.q.breakdowns||"").toLowerCase();
+  const rows=S.breakdowns.filter(b=>!q||[b.id,b.cause,eqById(b.eqId).name,b.root].join(" ").toLowerCase().includes(q))
+    .sort((a,b)=>b.date.localeCompare(a.date));
+  const tot=rows.reduce((a,b)=>a+Number(b.down||0),0);
+  return `
+  <div class="section-head"><div><h1>Breakdowns &amp; RCA</h1><p class="sub">Every unplanned stop, its downtime, root cause and the action taken.</p></div>
+    <button class="btn primary" onclick="newBD()">+ Log breakdown</button></div>
+  <div class="toolbar">${searchBox("breakdowns","Search equipment, cause, root cause")}
+    <span class="small">${rows.length} event(s) · ${num(tot,1)} h total downtime</span></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>ID</th><th>Date</th><th>Equipment</th><th>Failure</th><th class="right">Downtime h</th><th>Root cause</th><th>Action taken</th><th class="right">Cost</th></tr></thead>
+    <tbody>${rows.map(b=>`<tr>
+      <td class="nowrap"><b>${esc(b.id)}</b></td><td class="nowrap">${fmtDate(b.date)}</td>
+      <td>${esc(eqById(b.eqId).name)}<div class="small">${esc(b.eqId)}</div></td>
+      <td>${esc(b.cause)}</td><td class="right">${num(b.down,1)}</td>
+      <td>${esc(b.root)}</td><td>${esc(b.action)}</td><td class="right">${num(b.cost)}</td></tr>`).join("")||`<tr><td colspan="8" class="empty">No breakdowns match.</td></tr>`}</tbody>
+  </table></div>`;
+}
+
+/* ---------- SPARE PARTS ---------- */
+function viewParts(){
+  const q=(UI.q.parts||"").toLowerCase();
+  const rows=S.parts.filter(p=>!q||[p.code,p.name,p.loc].join(" ").toLowerCase().includes(q));
+  const value=rows.reduce((a,p)=>a+p.onHand*p.price,0);
+  return `
+  <div class="section-head"><div><h1>Spare Parts</h1><p class="sub">Stock on hand against the minimum level, with stock value.</p></div>
+    <button class="btn primary" onclick="newPart()">+ New part</button></div>
+  <div class="toolbar">${searchBox("parts","Search code, description, location")}
+    <span class="small">${rows.length} item(s) · stock value ${num(value)} EGP</span></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Code</th><th>Description</th><th>Unit</th><th class="right">On hand</th><th class="right">Min</th><th class="right">Unit price</th><th class="right">Value</th><th>Store</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>${rows.map(p=>{const low=p.onHand<=p.min;return `<tr>
+      <td class="nowrap"><b>${esc(p.code)}</b></td><td>${esc(p.name)}</td><td>${esc(p.unit)}</td>
+      <td class="right">${num(p.onHand)}</td><td class="right">${num(p.min)}</td>
+      <td class="right">${num(p.price)}</td><td class="right">${num(p.onHand*p.price)}</td><td>${esc(p.loc)}</td>
+      <td>${low?`<span class="tag t-hi">Low stock</span>`:`<span class="tag t-done">OK</span>`}</td>
+      <td class="nowrap"><button class="btn small" onclick="movePart('${p.code}',1)">Receive</button>
+        <button class="btn small" onclick="movePart('${p.code}',-1)">Issue</button></td></tr>`;}).join("")||`<tr><td colspan="10" class="empty">No parts match.</td></tr>`}</tbody>
+  </table></div>`;
+}
+
+/* ---------- REPORTS ---------- */
+function viewReports(){
+  const t=iso(today()),w=dAgo(7),m=monthKey(t);
+  const inRange=(d,from)=>d>=from;
+  const nots=S.notifications.filter(n=>inRange(n.date,t));
+  const wos=S.workOrders.filter(x=>inRange(x.date,w));
+  const bds=S.breakdowns.filter(x=>inRange(x.date,w));
+  const wosM=S.workOrders.filter(x=>monthKey(x.date)===m);
+  const bdsM=S.breakdowns.filter(x=>monthKey(x.date)===m);
+  const mm=metrics();
+  const block=(title,sub,rows)=>`<div class="card" style="margin-bottom:14px"><h3>${title}</h3><div class="small" style="margin-bottom:8px">${sub}</div>${rows}</div>`;
+  const listTable=(head,rows)=>`<div class="tablewrap"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")||`<tr><td colspan="${head.length}" class="empty">Nothing in this period.</td></tr>`}</tbody></table></div>`;
+  return `
+  <div class="section-head"><div><h1>Reports</h1><p class="sub">Generated from the records. Print gives a clean sheet with no menus.</p></div>
+    <button class="btn" onclick="window.print()">Print</button></div>
+  <div class="grid g4">
+    ${kpi("Notifications today",nots.length,"New problems reported")}
+    ${kpi("Work orders this week",wos.length,"All statuses")}
+    ${kpi("Breakdowns this week",bds.length,num(bds.reduce((a,b)=>a+Number(b.down||0),0),1)+" h downtime",bds.length?"warn":"good")}
+    ${kpi("Availability",num(mm.avail,1)+"%","90-day window",mm.avail>98?"good":"")}
+  </div>
+  ${block("Daily report — "+fmtDate(t),"Notifications received today and work orders raised today",
+    listTable(["ID","Equipment","Description","Status"],
+      nots.map(n=>`<tr><td>${esc(n.id)}</td><td>${esc(eqById(n.eqId).name)}</td><td>${esc(n.desc)}</td><td>${statusTag(n.status)}</td></tr>`)))}
+  ${block("Weekly report — last 7 days","Work orders and breakdowns in the last seven days",
+    listTable(["ID","Date","Equipment","Type / failure","Status or downtime"],
+      [...wos.map(x=>`<tr><td>${esc(x.id)}</td><td class="nowrap">${fmtDate(x.date)}</td><td>${esc(eqById(x.eqId).name)}</td><td>${esc(x.type)} · ${esc(x.desc)}</td><td>${statusTag(x.status)}</td></tr>`),
+       ...bds.map(x=>`<tr><td>${esc(x.id)}</td><td class="nowrap">${fmtDate(x.date)}</td><td>${esc(eqById(x.eqId).name)}</td><td>Breakdown · ${esc(x.cause)}</td><td>${num(x.down,1)} h</td></tr>`)]))}
+  ${block("Monthly report — "+MONTHS[new Date().getMonth()]+" "+new Date().getFullYear(),
+    `Work orders: ${wosM.length} · Breakdowns: ${bdsM.length} · Downtime: ${num(bdsM.reduce((a,b)=>a+Number(b.down||0),0),1)} h · Overdue PM: ${mm.overduePm}`,
+    listTable(["KPI","Value","Note"],
+      [["MTBF",num(mm.mtbf)+" h","90-day average"],["MTTR",num(mm.mttr,1)+" h","90-day average"],
+       ["Availability",num(mm.avail,1)+"%","90-day window"],["PM compliance",mm.compliance+"%","Last 30 days"],
+       ["Open work orders",mm.openWo,"At the time of printing"],["Open notifications",mm.openNot,"At the time of printing"]]
+      .map(([a,b,c])=>`<tr><td>${a}</td><td><b>${b}</b></td><td class="small">${c}</td></tr>`)))}`;
+}
+
+/* ---------- modal ---------- */
+function openModal(html){$("#modal").innerHTML=html;$("#overlay").classList.add("on");}
+function closeModal(){$("#overlay").classList.remove("on");$("#modal").innerHTML="";}
+const eqOptions=sel=>S.equipment.map(e=>`<option value="${e.id}" ${sel===e.id?"selected":""}>${esc(e.id)} — ${esc(e.name)}</option>`).join("");
+const techOptions=sel=>S.techs.map(t=>`<option value="${t.id}" ${sel===t.id?"selected":""}>${esc(t.name)} (${esc(t.trade)})</option>`).join("");
+
+function newNotification(){
+  openModal(`<h3>New notification</h3>
+  <div class="form">
+    <div><label>Date</label><input type="date" id="f-date" value="${iso(today())}"></div>
+    <div><label>Equipment</label><select id="f-eq">${eqOptions()}</select></div>
+    <div class="full"><label>What is wrong</label><textarea id="f-desc" placeholder="e.g. abnormal noise from drive end bearing"></textarea></div>
+    <div><label>Priority</label><select id="f-pri"><option>High</option><option selected>Medium</option><option>Low</option></select></div>
+    <div><label>Reported by</label><input type="text" id="f-by" value="Shift operator"></div>
+  </div>
+  <div class="actions"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="saveNotification()">Save notification</button></div>`);
+}
+function saveNotification(){
+  const desc=$("#f-desc").value.trim();
+  if(!desc){alert("Please write what is wrong.");return;}
+  S.notifications.push({id:uid("NT",S.notifications),date:$("#f-date").value||iso(today()),eqId:$("#f-eq").value,
+    desc,pri:$("#f-pri").value,by:$("#f-by").value.trim()||"Operator",status:"Open",woId:null});
+  save();closeModal();render();
+}
+function newWO(pre){
+  const p=pre||{};
+  openModal(`<h3>New work order</h3>
+  <div class="form">
+    <div><label>Date</label><input type="date" id="f-date" value="${iso(today())}"></div>
+    <div><label>Equipment</label><select id="f-eq">${eqOptions(p.eqId)}</select></div>
+    <div><label>Type</label><select id="f-type"><option>CM</option><option>PM</option><option>EM</option></select></div>
+    <div><label>Priority</label><select id="f-pri"><option>High</option><option selected>Medium</option><option>Low</option></select></div>
+    <div class="full"><label>Work to be done</label><textarea id="f-desc">${esc(p.desc||"")}</textarea></div>
+    <div><label>Technician</label><select id="f-tech">${techOptions()}</select></div>
+    <div><label>Status</label><select id="f-status"><option>Open</option><option>In Progress</option></select></div>
+  </div>
+  <div class="actions"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="saveWO()">Create work order</button></div>`);
+}
+function saveWO(){
+  const desc=$("#f-desc").value.trim();
+  if(!desc){alert("Please write the work to be done.");return;}
+  S.workOrders.push({id:uid("WO",S.workOrders),date:$("#f-date").value||iso(today()),eqId:$("#f-eq").value,
+    type:$("#f-type").value,desc,pri:$("#f-pri").value,tech:$("#f-tech").value,status:$("#f-status").value,hours:0,cost:0});
+  save();closeModal();render();
+}
+function newPM(){
+  openModal(`<h3>New PM task</h3>
+  <div class="form">
+    <div><label>Equipment</label><select id="f-eq">${eqOptions()}</select></div>
+    <div><label>Frequency</label><select id="f-freq"><option>Weekly</option><option selected>Monthly</option><option>Quarterly</option></select></div>
+    <div class="full"><label>Task</label><textarea id="f-task" placeholder="e.g. gearbox oil level check"></textarea></div>
+    <div><label>Last done</label><input type="date" id="f-last" value="${iso(today())}"></div>
+    <div><label>Next due</label><input type="date" id="f-next" value="${dAhead(30)}"></div>
+  </div>
+  <div class="actions"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="savePM()">Create task</button></div>`);
+}
+function savePM(){
+  const task=$("#f-task").value.trim();
+  if(!task){alert("Please write the task.");return;}
+  S.pm.push({id:uid("PM",S.pm),eqId:$("#f-eq").value,task,freq:$("#f-freq").value,lastDone:$("#f-last").value,nextDue:$("#f-next").value});
+  save();closeModal();render();
+}
+function newEquipment(){
+  openModal(`<h3>New equipment</h3>
+  <div class="form">
+    <div><label>Equipment ID</label><input type="text" id="f-id" placeholder="EQ-1601"></div>
+    <div><label>Name</label><input type="text" id="f-name" placeholder="Pump P-801"></div>
+    <div><label>Area</label><input type="text" id="f-area" placeholder="Utilities"></div>
+    <div><label>Type</label><select id="f-type"><option>Rotating</option><option>Static</option></select></div>
+    <div><label>Criticality</label><select id="f-crit"><option>A</option><option selected>B</option><option>C</option></select></div>
+  </div>
+  <div class="actions"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="saveEquipment()">Add equipment</button></div>`);
+}
+function saveEquipment(){
+  const id=$("#f-id").value.trim()||("EQ-"+Math.floor(1600+Math.random()*300));
+  const name=$("#f-name").value.trim();
+  if(!name){alert("Please write the equipment name.");return;}
+  if(S.equipment.some(e=>e.id===id)){alert("That equipment ID already exists.");return;}
+  S.equipment.push({id,name,area:$("#f-area").value.trim()||"Other",type:$("#f-type").value,crit:$("#f-crit").value,status:"Running"});
+  save();closeModal();render();
+}
+function newBD(){
+  openModal(`<h3>Log a breakdown</h3>
+  <div class="form">
+    <div><label>Date</label><input type="date" id="f-date" value="${iso(today())}"></div>
+    <div><label>Equipment</label><select id="f-eq">${eqOptions()}</select></div>
+    <div class="full"><label>Failure</label><textarea id="f-cause" placeholder="e.g. drive end bearing seized"></textarea></div>
+    <div><label>Downtime (hours)</label><input type="number" id="f-down" step="0.5" min="0" value="2"></div>
+    <div><label>Repair cost (EGP)</label><input type="number" id="f-cost" step="50" min="0" value="0"></div>
+    <div class="full"><label>Root cause</label><input type="text" id="f-root" placeholder="why it failed"></div>
+    <div class="full"><label>Action taken</label><input type="text" id="f-action" placeholder="what was done to prevent a repeat"></div>
+  </div>
+  <div class="actions"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="saveBD()">Save breakdown</button></div>`);
+}
+function saveBD(){
+  const cause=$("#f-cause").value.trim();
+  if(!cause){alert("Please write the failure.");return;}
+  S.breakdowns.push({id:uid("BD",S.breakdowns),date:$("#f-date").value||iso(today()),eqId:$("#f-eq").value,cause,
+    down:Number($("#f-down").value||0),root:$("#f-root").value.trim()||"—",action:$("#f-action").value.trim()||"—",
+    cost:Number($("#f-cost").value||0)});
+  save();closeModal();render();
+}
+function newPart(){
+  openModal(`<h3>New spare part</h3>
+  <div class="form">
+    <div><label>Code</label><input type="text" id="f-code" placeholder="SP-1011"></div>
+    <div><label>Description</label><input type="text" id="f-name"></div>
+    <div><label>Unit</label><input type="text" id="f-unit" value="pcs"></div>
+    <div><label>On hand</label><input type="number" id="f-on" min="0" value="0"></div>
+    <div><label>Minimum</label><input type="number" id="f-min" min="0" value="1"></div>
+    <div><label>Unit price (EGP)</label><input type="number" id="f-price" min="0" value="0"></div>
+    <div><label>Store</label><input type="text" id="f-loc" value="Store A-01"></div>
+  </div>
+  <div class="actions"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="savePart()">Add part</button></div>`);
+}
+function savePart(){
+  const name=$("#f-name").value.trim();
+  if(!name){alert("Please write the description.");return;}
+  const code=$("#f-code").value.trim()||("SP-"+Math.floor(1100+Math.random()*800));
+  if(S.parts.some(p=>p.code===code)){alert("That code already exists.");return;}
+  S.parts.push({code,name,unit:$("#f-unit").value.trim()||"pcs",onHand:Number($("#f-on").value||0),
+    min:Number($("#f-min").value||0),price:Number($("#f-price").value||0),loc:$("#f-loc").value.trim()||"—"});
+  save();closeModal();render();
+}
+
+/* ---------- record actions ---------- */
+function convertNotif(id){
+  const n=S.notifications.find(x=>x.id===id);if(!n||n.status!=="Open")return;
+  const wo={id:uid("WO",S.workOrders),date:iso(today()),eqId:n.eqId,type:"CM",desc:n.desc,pri:n.pri,tech:S.techs[0].id,status:"Open",hours:0,cost:0};
+  S.workOrders.push(wo);n.status="Converted";n.woId=wo.id;save();go("wo");
+}
+function cancelNotif(id){const n=S.notifications.find(x=>x.id===id);if(!n)return;n.status="Cancelled";save();render();}
+function startWO(id){const w=S.workOrders.find(x=>x.id===id);if(!w)return;w.status="In Progress";save();render();}
+function cancelWO(id){const w=S.workOrders.find(x=>x.id===id);if(!w)return;w.status="Cancelled";save();render();}
+function completeWO(id){
+  const w=S.workOrders.find(x=>x.id===id);if(!w)return;
+  openModal(`<h3>Complete ${esc(w.id)}</h3>
+    <div class="form">
+      <div><label>Hours spent</label><input type="number" id="f-hours" step="0.5" min="0" value="${w.hours||1}"></div>
+      <div><label>Cost (EGP)</label><input type="number" id="f-cost" step="50" min="0" value="${w.cost||0}"></div>
+      <div class="full"><label>Completion note</label><input type="text" id="f-note" placeholder="optional"></div>
+    </div>
+    <div class="actions"><button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn primary" onclick="confirmComplete('${w.id}')">Confirm completion</button></div>`);
+}
+function confirmComplete(id){
+  const w=S.workOrders.find(x=>x.id===id);if(!w)return;
+  w.status="Completed";w.hours=Number($("#f-hours").value||0);w.cost=Number($("#f-cost").value||0);
+  save();closeModal();render();
+}
+function donePM(id){
+  const p=S.pm.find(x=>x.id===id);if(!p)return;
+  const add=p.freq==="Weekly"?7:p.freq==="Quarterly"?90:30;
+  p.lastDone=iso(today());p.nextDue=dAhead(add);save();render();
+}
+function toggleEq(id){const e=S.equipment.find(x=>x.id===id);if(!e)return;e.status=e.status==="Running"?"Stopped":"Running";save();render();}
+function movePart(code,d){const p=S.parts.find(x=>x.code===code);if(!p)return;
+  p.onHand=Math.max(0,p.onHand+d);save();render();}
+
+/* ---------- wiring ---------- */
+window.go=go;window.onSearch=(v,val)=>{UI.q[v]=val;render();const el=document.getElementById("q-"+v);
+  if(el){el.focus();try{el.setSelectionRange(val.length,val.length);}catch(e){}}};
+window.onFilter=(v,name,val)=>{UI.f[v+"."+name]=val;render();};
+window.closeModal=closeModal;window.newNotification=newNotification;window.saveNotification=saveNotification;
+window.newWO=newWO;window.saveWO=saveWO;window.newPM=newPM;window.savePM=savePM;
+window.newEquipment=newEquipment;window.saveEquipment=saveEquipment;window.newBD=newBD;window.saveBD=saveBD;
+window.newPart=newPart;window.savePart=savePart;
+window.convertNotif=convertNotif;window.cancelNotif=cancelNotif;window.startWO=startWO;window.cancelWO=cancelWO;
+window.completeWO=completeWO;window.confirmComplete=confirmComplete;window.donePM=donePM;window.toggleEq=toggleEq;window.movePart=movePart;
+
+document.addEventListener("click",e=>{if(e.target.id==="overlay")closeModal();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
+window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0);});
+$("#resetBtn").addEventListener("click",()=>{if(confirm("Restore the original demo records? Anything you added will be lost.")){resetDemo();render();}});
+
+load();render();
+})();
+</script>
+</body>
+</html>
