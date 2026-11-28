@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اختيار المعدات وحساباتها — خط MCP</title>
+<style>
+  :root{
+    --ink:#1b2432; --muted:#5b6779; --paper:#f6f4ef; --card:#ffffff;
+    --blue:#1d4ed8; --blue-soft:#e3ecff; --orange:#ea580c; --orange-soft:#ffead9;
+    --green:#0f766e; --green-soft:#d9f2ee; --line:#d8d4c8; --amber:#b45309;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:'Segoe UI', Tahoma, Arial, sans-serif;
+    background:#3a3f4a; color:var(--ink);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .ltr{direction:ltr; unicode-bidi:isolate; font-family:'Segoe UI', Arial, sans-serif;}
+  #deck{width:1280px; height:800px; position:relative; background:var(--paper); overflow:hidden; box-shadow:0 12px 50px rgba(0,0,0,.45); flex:none; transform-origin:center center;}
+  .slide{position:absolute; inset:0; padding:34px 46px 70px; display:none; flex-direction:column; overflow:hidden;}
+  .slide.active{display:flex;}
+  h1{font-size:44px; line-height:1.25; margin-bottom:10px;}
+  h2{font-size:30px; margin-bottom:4px;}
+  .kicker{font-size:14px; letter-spacing:.5px; color:var(--blue); font-weight:700; margin-bottom:8px;}
+  .sub{font-size:18px; color:var(--muted); margin-bottom:16px;}
+  .cols{display:flex; gap:26px; flex:1; min-height:0;}
+  .col{flex:1; min-width:0; display:flex; flex-direction:column; gap:12px;}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 18px; box-shadow:0 1px 3px rgba(20,30,50,.06);}
+  .card h3{font-size:19px; margin-bottom:8px; color:var(--blue);}
+  .card.orange h3{color:var(--orange);}
+  .card.green h3{color:var(--green);}
+  ul.steps{list-style:none; counter-reset:s; display:flex; flex-direction:column; gap:9px;}
+  ul.steps li{counter-increment:s; position:relative; padding:10px 52px 10px 12px; background:var(--card); border:1px solid var(--line); border-radius:12px; font-size:16.5px; line-height:1.5;}
+  ul.steps li::before{content:counter(s); position:absolute; right:10px; top:10px; width:30px; height:30px; border-radius:50%; background:var(--blue); color:#fff; font-weight:700; display:flex; align-items:center; justify-content:center; font-size:15px;}
+  ul.steps li b{color:var(--ink);}
+  table.data{width:100%; border-collapse:collapse; font-size:15.5px; background:var(--card); border-radius:12px; overflow:hidden; box-shadow:0 1px 3px rgba(20,30,50,.08);}
+  table.data th{background:var(--blue); color:#fff; padding:9px 10px; text-align:right; font-size:15px;}
+  table.data td{padding:8px 10px; border-bottom:1px solid #eceae2; vertical-align:top; line-height:1.45;}
+  table.data tr:nth-child(even) td{background:#faf9f5;}
+  .src-tag{display:inline-block; font-size:12.5px; font-weight:700; padding:2px 9px; border-radius:20px; white-space:nowrap;}
+  .src-process{background:var(--blue-soft); color:var(--blue);}
+  .src-lab{background:var(--green-soft); color:var(--green);}
+  .src-std{background:#efe9fb; color:#6d28d9;}
+  .src-vendor{background:var(--orange-soft); color:var(--orange);}
+  .src-site{background:#fde8e8; color:#b91c1c;}
+  .src-est{background:#fef3c7; color:var(--amber);}
+  .diagram-box{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px; flex:1; display:flex; flex-direction:column; min-height:0;}
+  .diagram-box svg{width:100%; height:100%; min-height:0;}
+  .info-panel{background:#232b3a; color:#eef2f8; border-radius:14px; padding:14px 18px; min-height:96px; font-size:16.5px; line-height:1.55;}
+  .info-panel b{color:#ffd166;}
+  .info-panel .hint{color:#9fb0c8; font-size:14.5px;}
+  .part{cursor:pointer; transition:filter .15s;}
+  .part:hover{filter:brightness(1.15) drop-shadow(0 0 4px rgba(29,78,216,.6));}
+  .part.selected{filter:drop-shadow(0 0 6px rgba(234,88,12,.9));}
+  svg text{font-family:'Segoe UI', Tahoma, Arial, sans-serif;}
+  .pill{display:inline-block; background:var(--blue-soft); color:var(--blue); border-radius:20px; padding:3px 12px; font-size:13.5px; font-weight:700; margin-left:6px;}
+  /* navigation */
+  #topbar{position:absolute; top:0; right:0; left:0; height:0; pointer-events:none;}
+  #navbar{position:absolute; bottom:0; right:0; left:0; height:52px; background:#232b3a; display:flex; align-items:center; gap:8px; padding:0 16px; z-index:5;}
+  #navbar button{background:#35415a; color:#e8edf5; border:none; border-radius:8px; padding:8px 16px; font-size:15px; font-family:inherit; cursor:pointer;}
+  #navbar button:hover{background:#46536f;}
+  #navdots{display:flex; gap:5px; flex:1; justify-content:center; flex-wrap:wrap;}
+  .dot{width:11px; height:11px; border-radius:50%; background:#4a5770; cursor:pointer; border:none; padding:0;}
+  .dot.on{background:var(--orange); transform:scale(1.25);}
+  #slidenum{color:#9fb0c8; font-size:14px; min-width:60px; text-align:center;}
+  #tocbtn{background:var(--blue) !important;}
+  /* TOC overlay */
+  #toc{position:absolute; inset:0; background:rgba(20,26,38,.94); z-index:10; display:none; padding:40px 60px; overflow:auto;}
+  #toc.open{display:block;}
+  #toc h2{color:#fff; margin-bottom:18px; font-size:26px;}
+  .toc-grid{display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px;}
+  .toc-item{background:#2c3648; color:#e8edf5; border:1px solid #3d4a63; border-radius:12px; padding:12px 16px; cursor:pointer; font-size:16px; text-align:right; font-family:inherit;}
+  .toc-item:hover{background:#3a4763; border-color:var(--orange);}
+  .toc-item small{display:block; color:#9fb0c8; font-size:12.5px; margin-top:3px;}
+  .toc-head{grid-column:1/-1; color:var(--orange); font-weight:700; font-size:15px; margin-top:10px; padding:2px 6px;}
+  #tocclose{position:absolute; top:18px; left:24px; background:#35415a; color:#fff; border:none; border-radius:8px; padding:8px 18px; font-size:15px; cursor:pointer; font-family:inherit;}
+  .eq{direction:ltr; display:inline-block; background:#eef1f6; border:1px solid var(--line); border-radius:8px; padding:2px 10px; font-size:15px; font-family:Consolas,'Courier New',monospace; margin:2px 0;}
+  .foot{position:absolute; bottom:60px; right:46px; left:46px; font-size:12.5px; color:var(--muted);}
+  .big{font-size:20px; line-height:1.7;}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  .tag-wb{background:#111827; color:#7ee2b8; border-radius:8px; padding:2px 9px; font-size:13px; font-family:Consolas,monospace; direction:ltr; display:inline-block;}
+</style>
+</head>
+<body>
+<div id="deck">
+
+<!-- ============ SLIDE 1: COVER ============ -->
+<section class="slide" data-title="الغلاف">
+  <div style="flex:1; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:18px;">
+    <div class="kicker">دليل تفاعلي — مشروع خط إنتاج فوسفات أحادي الكالسيوم (MCP)</div>
+    <h1>إزاي بنختار كل معدة؟<br><span style="color:var(--blue)">الحسابات، البيانات المطلوبة، ومصادرها</span></h1>
+    <div class="sub big">طلمبات • سير ناقل • سكرو كونفيور • مروحة • تانكات وتقليب<br>مرتبط خطوة بخطوة بشيت <span class="tag-wb">Equipment_Sizing_RFQ v2</span></div>
+    <div style="display:flex; gap:10px; margin-top:8px;">
+      <span class="pill">22 شريحة</span>
+      <span class="pill">رسومات تفاعلية — دوس على أي جزء في الرسم</span>
+      <span class="pill">مصادر كل معادلة</span>
+    </div>
+  </div>
+  <div class="foot">تنقل بالأسهم من الكيبورد أو الأزرار تحت • زر «الفهرس» يوديك لأي شريحة مباشرة</div>
+</section>
+
+<!-- ============ SLIDE 2: HOW IT MAPS TO THE WORKBOOK ============ -->
+<section class="slide" data-title="الربط بالشيت">
+  <div class="kicker">قبل ما نبدأ</div>
+  <h2>البرزنتيشن ده ماشي جنب الشيت، مش بديل عنه</h2>
+  <div class="sub">كل شريحة بتقولك: بنحسب إيه، محتاجين إيه، والرقم ده يجي منين — والشيت هو اللي بيعمل الحساب فعلياً</div>
+  <div class="cols">
+    <div class="col">
+      <div class="card">
+        <h3>خريطة الشيت <span class="ltr">Equipment_Sizing_RFQ v2</span></h3>
+        <table class="data">
+          <tr><th>الشيت</th><th>بيعمل إيه</th></tr>
+          <tr><td class="ltr">Project</td><td>بيانات المشروع العامة (الشركة، الموقع، الجهد 380V/50Hz) — بتظهر تلقائياً في كل مذكرة طلب عرض</td></tr>
+          <tr><td class="ltr">Pump / Belt / Screw / Fan / Tank</td><td>شيت حساب لكل معدة: الخلايا الصفرا بتدخل بياناتك، الرمادي معادلات، وصف Checks بيحذرك</td></tr>
+          <tr><td class="ltr">RFQ</td><td>تختار المعدة من قائمة فيطلع Data Sheet مقاس A4 جاهز تتطبع PDF أو يتبعت للمورد</td></tr>
+          <tr><td class="ltr">Sources</td><td>كل المصادر واللينكات، وحالة كل حاجة (موثقة أو تقدير)</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card orange">
+        <h3>ألوان الخلايا في الشيت</h3>
+        <ul class="steps" style="gap:8px;">
+          <li style="padding-right:14px;"><span style="background:#fff3b0; padding:1px 10px; border-radius:6px; border:1px solid #e0d040;">أصفر</span> &nbsp;انت بتدخله — وده اللي البرزنتيشن ده بيعلمك تجيبه منين</li>
+          <li style="padding-right:14px;"><span style="background:#e8e8e8; padding:1px 10px; border-radius:6px;">رمادي</span> &nbsp;معادلة، متلمسهاش</li>
+          <li style="padding-right:14px;"><span style="background:#fde8e8; padding:1px 10px; border-radius:6px;">CHECK</span> &nbsp;تحذير إن فيه مدخل غلط أو نتيجة محتاجة مراجعة</li>
+        </ul>
+      </div>
+      <div class="card green">
+        <h3>عمود «Source / basis» في الشيت</h3>
+        <p style="font-size:16px; line-height:1.7;">كل صف معلّم: <b>INPUT</b> (منك) — <b>SOURCED</b> (معادلة موثقة بلينك) — <b>STANDARD</b> (فيزياء قياسية) — <b>ESTIMATE</b> (رقم تقريبي لازم تبدله ببيانات المورد أو المعمل). الشرائح الجاية بتفرق بينهم لكل بند.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 3: DATA SOURCE MAP ============ -->
+<section class="slide" data-title="البيانات بتيجي منين">
+  <div class="kicker">القاعدة الذهبية</div>
+  <h2>أي رقم بتحطه في الشيت ليه واحد من 5 مصادر بس</h2>
+  <div class="sub">لو عرفت مصدر كل بيان، نص مجهود الـ sizing خلص — والألوان دي هتلاقيها في كل جداول البرزنتيشن</div>
+  <div class="grid2" style="flex:1;">
+    <div class="card"><h3><span class="src-tag src-process">Process / تصميم العملية</span></h3>
+      <p class="big">التدفق، السعة، درجة الحرارة، الضغط، زمن البقاء. مصدرها الـ process design بتاع الخط: الـ PFD والـ P&ID وحسابات الـ mass balance. مثال: خط 20 طن/ساعة بيحدد سعة كل معدة عليه.</p></div>
+    <div class="card green"><h3><span class="src-tag src-lab">Lab / المعمل والقياس</span></h3>
+      <p class="big">خصائص المادة الفعلية: الكثافة، اللزوجة، الرطوبة، حجم البلورات، الكشط. تتقاس من عينة حقيقية من مصنعك — مش من كتاب. أهم مصدر لأن المادة بتغش.</p></div>
+    <div class="card"><h3><span class="src-tag src-std">Standards / الجداول القياسية</span></h3>
+      <p class="big">معاملات محسوبة من مواصفات: <span class="ltr">CEMA 350</span> للسكرو، <span class="ltr">DIN 22101</span> للسير، <span class="ltr">Swamee-Jain</span> و<span class="ltr">Crane TP-410</span> للمواسير، وجداول زي <span class="ltr">Perry's Handbook</span> لخصائص المواد لما المعمل مش متاح.</p></div>
+    <div class="card orange"><h3><span class="src-tag src-vendor">Vendor / المورد</span></h3>
+      <p class="big">الكفاءات الفعلية، منحنيات الأداء، <span class="ltr">NPSHr</span>، فقد الضغط في الـ scrubber، أوزان السير والرولز. المورد هو اللي يأكد التصميم النهائي — الشيت بيطلعلك مذكرة طلب العرض اللي تسأله بيها.</p></div>
+    <div class="card"><h3><span class="src-tag src-site">Site / الموقع والرسومات</span></h3>
+      <p class="big">الأطوال والارتفاعات ومسارات المواسير والنواقل، الجهد الكهربي، الارتفاع عن سطح البحر (بيأثر على الضغط الجوي والـ NPSH). مصدرها اللياوت والقياس على الطبيعة.</p></div>
+    <div class="card"><h3><span class="src-tag src-est">Estimate / تقدير مؤقت</span></h3>
+      <p class="big">أرقام محطوطة في الشيت عشان تشتغل بيها دلوقتي (معلّمة ESTIMATE): كفاءة الطلمبة التقريبية، معامل طول السير، أوزان افتراضية. <b>لازم تتبدل</b> ببيانات المعمل أو المورد قبل أي شراء.</p></div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 4: PUMP DIAGRAM ============ -->
+<section class="slide" data-title="الطلمبة — الرسم" data-group="الطلمبة Pump">
+  <div class="kicker">المعدة 1 من 5 — الطلمبة <span class="ltr">Pump</span></div>
+  <h2>مكونات نظام الضخ — دوس على أي جزء</h2>
+  <div class="sub">نفس المصطلحات اللي في شيت <span class="tag-wb">Pump</span> — كل جزء في الرسم له صف في الشيت</div>
+  <div class="cols">
+    <div class="col" style="flex:1.6;">
+      <div class="diagram-box">
+        <svg viewBox="0 0 720 400">
+          <!-- suction vessel -->
+          <g class="part" data-t="خزان السحب Suction vessel" data-i="مستوى السائل فوق خط مركز الطلمبة (Suction liquid level) وضغط الخزان (Suction vessel pressure) — بتقيسهم من اللياوت ومن ظروف التشغيل. لو المستوى تحت الطلمبة بتكتبه بالسالب (رفع).">
+            <rect x="30" y="180" width="130" height="170" rx="8" fill="#dbe7ff" stroke="#1d4ed8" stroke-width="2.5"/>
+            <rect x="38" y="240" width="114" height="102" fill="#8fb6ff" opacity="0.7"/>
+            <text x="95" y="200" text-anchor="middle" font-size="15" font-weight="700">خزان السحب</text>
+            <text x="95" y="296" text-anchor="middle" font-size="13">مستوى السائل</text>
+          </g>
+          <!-- level dims -->
+          <line x1="170" y1="240" x2="170" y2="350" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="5 4"/>
+          <text x="182" y="252" font-size="13" fill="#b91c1c">مستوى السحب (م)</text>
+          <!-- suction pipe -->
+          <g class="part" data-t="خط السحب Suction line" data-i="طول الماسورة + قطرها الداخلي + مجموع K للوصلات (محابس، كوع، دخول) — من اللياوت وجداول Crane. خلي السحب قصير وقطره أكبر عشان الـ NPSH.">
+            <line x1="160" y1="330" x2="320" y2="330" stroke="#334155" stroke-width="14" stroke-linecap="round"/>
+            <text x="255" y="312" text-anchor="middle" font-size="13.5" font-weight="700">خط السحب: L + Ø + ΣK</text>
+          </g>
+          <!-- pump -->
+          <g class="part" data-t="الطلمبة Pump" data-i="النوع والمادة من طبيعة السائل: حمض فوسفوريك = Centrifugal chemical (ISO 2858) ببطانة ربر أو ستانلس مناسب. الشيت بيحسب الرفع الكلي TDH والقدرة ويقترح الموتور — والمورد يأكد المنحنى.">
+            <circle cx="360" cy="330" r="42" fill="#fff" stroke="#ea580c" stroke-width="4"/>
+            <path d="M 338 350 A 30 30 0 0 1 388 318" fill="none" stroke="#ea580c" stroke-width="4"/>
+            <path d="M 392 312 l 8 -6 l -2 10 z" fill="#ea580c"/>
+            <rect x="415" y="312" width="56" height="36" rx="6" fill="#64748b"/>
+            <text x="443" y="334" text-anchor="middle" font-size="12.5" fill="#fff">موتور</text>
+            <text x="360" y="395" text-anchor="middle" font-size="14" font-weight="700">الطلمبة + الموتور (IEC)</text>
+          </g>
+          <!-- discharge pipe -->
+          <g class="part" data-t="خط الطرد Discharge line" data-i="طول + قطر + ΣK + فقد المحبس والمعدات (Equipment / control valve ΔP) — المحبس اللي بتتحكم بيه في التدفق بياكل ضغط، وسعره بيظهر في الرفع المطلوب.">
+            <line x1="402" y1="330" x2="480" y2="330" stroke="#334155" stroke-width="14" stroke-linecap="round"/>
+            <line x1="480" y1="330" x2="480" y2="120" stroke="#334155" stroke-width="14"/>
+            <line x1="480" y1="120" x2="560" y2="120" stroke="#334155" stroke-width="14" stroke-linecap="round"/>
+            <rect x="455" y="200" width="50" height="26" rx="5" fill="#b91c1c"/>
+            <text x="448" y="217" text-anchor="end" font-size="12.5" fill="#b91c1c">محبس تحكم ΔP</text>
+          </g>
+          <!-- discharge vessel -->
+          <g class="part" data-t="نقطة التفريغ Discharge point" data-i="ارتفاع نقطة التفريغ فوق خط مركز الطلمبة + الضغط عندها (Discharge pressure). الفرق بين الطرد والسحب هو الـ Static head + Pressure head.">
+            <rect x="560" y="60" width="130" height="120" rx="8" fill="#ffe9d6" stroke="#ea580c" stroke-width="2.5"/>
+            <text x="625" y="84" text-anchor="middle" font-size="14.5" font-weight="700">نقطة التفريغ</text>
+            <text x="625" y="104" text-anchor="middle" font-size="12.5">(ميكسر / تانك / برج)</text>
+          </g>
+          <!-- elevation dims -->
+          <line x1="540" y1="330" x2="540" y2="120" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="5 4"/>
+          <text x="548" y="230" font-size="13" fill="#b91c1c">ارتفاع الطرد (م)</text>
+          <line x1="320" y1="352" x2="480" y2="352" stroke="#1b2432" stroke-width="1.5"/>
+          <text x="400" y="370" text-anchor="middle" font-size="12.5" fill="#5b6779">خط مركز الطلمبة = مرجع كل الارتفاعات</text>
+          <!-- NPSH bubble -->
+          <g class="part" data-t="NPSH — خطر التجويف Cavitation" data-i="الشيت يحسب NPSHa = الضغط الجوي + ضغط الخزان − ضغط البخار + عمود السائل − فقد السحب. لازم NPSHa أكبر من NPSHr بتاع المورد بهامش أمان (الشيت بيفحص ≥ 3م). لو لأ: كبّر قطر السحب، قلل طوله، ارفع مستوى الخزان، أو انزل بالطلمبة.">
+            <circle cx="120" cy="80" r="52" fill="#fde8e8" stroke="#b91c1c" stroke-width="2.5"/>
+            <text x="120" y="75" text-anchor="middle" font-size="16" font-weight="700" fill="#b91c1c">NPSH</text>
+            <text x="120" y="94" text-anchor="middle" font-size="11.5" fill="#b91c1c">مانع التجويف</text>
+            <line x1="165" y1="110" x2="330" y2="300" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="4 4"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <div class="col">
+      <div class="info-panel" id="info-4"><span class="hint">دوس على أي جزء في الرسم (الخزان، الخطوط، الطلمبة، المحبس، NPSH) وهنا يظهر دوره ومدخلاته في الشيت.</span></div>
+      <div class="card">
+        <h3>اللي بيحصل جوه الشيت</h3>
+        <p style="font-size:15.5px; line-height:1.7;">سرعة السائل → رقم Reynolds → معامل الاحتكاك <span class="eq">Swamee-Jain</span> (أو <span class="eq">64/Re</span> للزوجة العالية) → فقد الاحتكاك <span class="eq">Darcy: (f·L/D + ΣK)·v²/2g</span> → الرفع الكلي TDH → القدرة → الموتور.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 5: PUMP SELECTION STEPS ============ -->
+<section class="slide" data-title="الطلمبة — خطوات الاختيار" data-group="الطلمبة Pump">
+  <div class="kicker">الطلمبة — إزاي بنختارها</div>
+  <h2>8 خطوات من الخدمة لحد مذكرة طلب العرض</h2>
+  <div class="cols" style="margin-top:6px;">
+    <div class="col">
+      <ul class="steps">
+        <li><b>حدد الخدمة والتدفق:</b> إيه اللي بيتضخ وفين، وكم م³/ساعة — من الـ mass balance بتاع الخط (مثال: 3.2 م³/س حمض للميكسر).</li>
+        <li><b>اختر النوع والمادة:</b> أحماض = طلمبة كيميائية <span class="ltr">ISO 2858 / ANSI</span>، rubber lined أو ستانلس حسب التآكل — ده قرار عمليات + خبرة المورد.</li>
+        <li><b>ارسم مسار الخط:</b> مستويات، أطوال، أقطار، عدد الكواع والمحابس — من اللياوت أو القياس على الطبيعة.</li>
+        <li><b>الشيت يحسب الفقد:</b> سرعة → Reynolds → معامل احتكاك → فقد السحب والطرد بمعادلة Darcy.</li>
+      </ul>
+    </div>
+    <div class="col">
+      <ul class="steps" style="counter-reset:s 4;">
+        <li><b>الرفع الكلي TDH:</b> static + فرق الضغط + فقد المعدات والمحبس + الاحتكاك، وعليه هامش 10%.</li>
+        <li><b>تحقق من الـ NPSH:</b> الشيت يحسب NPSHa، والمورد يديك NPSHr — لازم المتاح أكبر بهامش أمان.</li>
+        <li><b>القدرة والموتور:</b> قدرة هيدروليكية ÷ كفاءة (تقديرية!) + 20% → أقرب موتور IEC قياسي.</li>
+        <li><b>ابعت الـ RFQ:</b> شيت RFQ بيطلع مذكرة A4 بكل البيانات — المورد يرد بالموديل والمنحنى والـ NPSHr الفعلي ويأكد الاختيار.</li>
+      </ul>
+      <div class="card orange" style="margin-top:2px;">
+        <h3>قاعدة صيانة</h3>
+        <p style="font-size:15px;">طلمبة بتتجوّف (صوت حصى، اهتزاز، تدفق ضعيف) = NPSH مش محسوب صح أو السحب اتغير. راجع الصفوف دي الأول.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 6: PUMP DATA TABLE ============ -->
+<section class="slide" data-title="الطلمبة — البيانات ومصادرها" data-group="الطلمبة Pump">
+  <div class="kicker">الطلمبة — الداتا بتيجي منين</div>
+  <h2>كل خلية صفرا في شيت <span class="tag-wb">Pump</span> ومصدرها</h2>
+  <div class="cols" style="margin-top:4px;">
+    <div class="col" style="flex:1;">
+      <table class="data">
+        <tr><th>البيان</th><th>المصدر</th></tr>
+        <tr><td>الخدمة، عدد الطلمبات (تشغيل + احتياطي)</td><td><span class="src-tag src-process">Process</span> فلسفة التشغيل</td></tr>
+        <tr><td>نوع الطلمبة + مادة الأجزاء المبللة</td><td><span class="src-tag src-vendor">Vendor</span> + خبرة الأحماض</td></tr>
+        <tr><td>السائل ودرجة حرارته</td><td><span class="src-tag src-process">Process</span></td></tr>
+        <tr><td>الكثافة واللزوجة (override أو المكتبة)</td><td><span class="src-tag src-lab">Lab</span> قياس عينة، أو جداول Perry</td></tr>
+        <tr><td>ضغط البخار عند حرارة الضخ</td><td><span class="src-tag src-lab">Lab</span> / جداول — <b>رقم المثال 3 kPa مؤقت!</b></td></tr>
+        <tr><td>نسبة وحجم العالقات (solids)</td><td><span class="src-tag src-lab">Lab</span></td></tr>
+        <tr><td>التدفق Q (م³/س)</td><td><span class="src-tag src-process">Process</span> mass balance</td></tr>
+      </table>
+    </div>
+    <div class="col" style="flex:1;">
+      <table class="data">
+        <tr><th>البيان</th><th>المصدر</th></tr>
+        <tr><td>مستوى السحب وارتفاع الطرد</td><td><span class="src-tag src-site">Site</span> لياوت / قياس</td></tr>
+        <tr><td>ضغط خزان السحب والطرد</td><td><span class="src-tag src-process">Process</span> (غالباً جوي = 0)</td></tr>
+        <tr><td>أطوال وأقطار المواسير</td><td><span class="src-tag src-site">Site</span> لياوت + سرعة 1-2.5 م/ث</td></tr>
+        <tr><td>مجموع K للوصلات والمحابس</td><td><span class="src-tag src-std">Standard</span> جداول Crane TP-410</td></tr>
+        <tr><td>خشونة الماسورة 0.046 مم</td><td><span class="src-tag src-std">Standard</span> صلب تجاري</td></tr>
+        <tr><td>فقد محبس التحكم والمعدات</td><td><span class="src-tag src-vendor">Vendor</span> / Process</td></tr>
+        <tr><td>هامش الرفع 10%</td><td><span class="src-tag src-est">Estimate</span> ممارسة شائعة</td></tr>
+        <tr><td>الضغط الجوي بالموقع</td><td><span class="src-tag src-site">Site</span> حسب الارتفاع عن البحر</td></tr>
+        <tr><td>كفاءة الطلمبة (منحنى تقريبي)</td><td><span class="src-tag src-est">Estimate</span> — المورد يأكدها</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 7: BELT DIAGRAM ============ -->
+<section class="slide" data-title="السير الناقل — الرسم" data-group="السير الناقل Belt Conveyor">
+  <div class="kicker">المعدة 2 من 5 — السير الناقل <span class="ltr">Belt Conveyor</span></div>
+  <h2>تشريح الناقل — دوس على أي جزء</h2>
+  <div class="sub">طريقة مبسطة على هيكل <span class="ltr">DIN 22101</span> — نفس صفوف شيت <span class="tag-wb">BeltConveyor</span></div>
+  <div class="cols">
+    <div class="col" style="flex:1.6;">
+      <div class="diagram-box">
+        <svg viewBox="0 0 720 400">
+          <line x1="40" y1="350" x2="680" y2="350" stroke="#5b6779" stroke-width="2" stroke-dasharray="8 5"/>
+          <!-- belt incline -->
+          <g class="part" data-t="السير Belt" data-i="العرض بيتحدد من حاجتين: السعة المطلوبة (مساحة المقطع) وحجم البلورة (العرض ≥ 2×البلورة + 200مم). الشيت يختار أقرب عرض قياسي ويحسب الاستغلال % — لو فوق 100% يطلع CHECK.">
+            <line x1="120" y1="300" x2="600" y2="160" stroke="#1b2432" stroke-width="16"/>
+            <line x1="120" y1="316" x2="600" y2="176" stroke="#1b2432" stroke-width="6" opacity="0.45"/>
+          </g>
+          <!-- material -->
+          <g class="part" data-t="المادة على السير" data-i="الكثافة الظاهرية Bulk density من المعمل أو مكتبة الشيت (MCP granules)، وحجم البلورة، ودرجة الحرارة (الكفر بيتأثر فوق 60°)، وهل المادة كاشطة أو لزجة — بيحددوا نوع الكفر والكفره.">
+            <path d="M 190 290 L 420 232 L 460 240 L 230 298 Z" fill="#d6a45c" opacity="0.9"/>
+            <text x="330" y="252" text-anchor="middle" font-size="13" font-weight="700" fill="#7c4a03">MCP granules</text>
+          </g>
+          <!-- idlers -->
+          <g class="part" data-t="الرولات Idlers" data-i="وزن الأجزاء الدوارة للرولات بيدخل في مقاومة الحركة — في الشيت رقم تقديري (ESTIMATE) حسب العرض، المورد يعطي القيمة الفعلية.">
+            <circle cx="240" cy="288" r="9" fill="#64748b"/><circle cx="360" cy="256" r="9" fill="#64748b"/><circle cx="480" cy="224" r="9" fill="#64748b"/>
+          </g>
+          <!-- tail pulley -->
+          <g class="part" data-t="طبل الذيل Tail pulley" data-i="نقطة التحميل: سكرتات (skirts) وختم أتربة وكاشطة — مسجلين في بيانات المورد بالشيت.">
+            <circle cx="120" cy="308" r="26" fill="#fff" stroke="#1d4ed8" stroke-width="4"/>
+            <text x="120" y="364" text-anchor="middle" font-size="13">طبل الذيل + التحميل</text>
+          </g>
+          <!-- head pulley + drive -->
+          <g class="part" data-t="طبل الرأس والحركة Drive" data-i="الشيت يحسب الشد الفعلي عند الطبل من مقاومة الدوران (معامل f = 0.025) والرفع، وبعدين القدرة = شد × سرعة، وموتور IEC بهامش 15% وكفاءة حركة 0.9.">
+            <circle cx="600" cy="168" r="30" fill="#fff" stroke="#ea580c" stroke-width="4"/>
+            <rect x="636" y="150" width="52" height="36" rx="6" fill="#64748b"/>
+            <text x="662" y="172" text-anchor="middle" font-size="12" fill="#fff">موتور</text>
+            <text x="600" y="118" text-anchor="middle" font-size="13.5" font-weight="700">طبل الرأس + الجيربوكس</text>
+          </g>
+          <!-- dims -->
+          <line x1="130" y1="342" x2="570" y2="214" stroke="#b45309" stroke-width="1.4" stroke-dasharray="6 4"/>
+          <text x="345" y="330" text-anchor="middle" font-size="13.5" fill="#b45309" font-weight="700">الطول مركز لمركز L (م)</text>
+          <line x1="660" y1="350" x2="660" y2="168" stroke="#b91c1c" stroke-width="1.4" stroke-dasharray="6 4"/>
+          <text x="668" y="265" font-size="13.5" fill="#b91c1c" font-weight="700">الرفع H (م)</text>
+          <text x="60" y="60" font-size="13" fill="#5b6779">زاوية الميل = الشيت يحسبها من H/L — فوق 16° يطلع تحذير</text>
+        </svg>
+      </div>
+    </div>
+    <div class="col">
+      <div class="info-panel" id="info-7"><span class="hint">دوس على السير، المادة، الرولات، الطبلة أو الموتور وهنا يظهر دوره ومدخلاته.</span></div>
+      <div class="card">
+        <h3>المعادلات الأساسية</h3>
+        <p style="font-size:15px; line-height:1.8;">العرض من السعة: <span class="eq">A = Q/(ρ·v)</span> ومعامل مقطع 0.115 <b>(ESTIMATE)</b> — الشد: <span class="eq">F ≈ C·f·L·g·(أحمال)</span> على هيكل DIN 22101 مع <span class="eq">C = 1 + 85/L</span> <b>(ESTIMATE بدل جدول DIN)</b> — شد السير: <span class="eq">T ≈ 1.385·F</span> والتصنيف بمعامل أمان 10 للنسيج.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 8: BELT STEPS ============ -->
+<section class="slide" data-title="السير الناقل — خطوات الاختيار" data-group="السير الناقل Belt Conveyor">
+  <div class="kicker">السير الناقل — إزاي بنختاره</div>
+  <h2>من سعة الخط لحد تصنيف السير والموتور</h2>
+  <div class="cols" style="margin-top:6px;">
+    <div class="col">
+      <ul class="steps">
+        <li><b>السعة Q (طن/س):</b> من إنتاج الخط (20 طن/س) + عامل ذروة — في المثال 25 طن/س.</li>
+        <li><b>خصائص المادة:</b> كثافة ظاهرية، أقصى بلورة، حرارة، كشط/لزوجة — من المعمل أو مكتبة الشيت.</li>
+        <li><b>العرض:</b> الشيت يحسب العرض المطلوب من السعة ومن البلورة (2×بلورة + 200مم) ويختار الأكبر من القياسي (500-1400مم).</li>
+        <li><b>السرعة:</b> 1-2 م/ث للحبيبات (1.5 في المثال) — أعلى = غبار وتآكل أكتر.</li>
+      </ul>
+    </div>
+    <div class="col">
+      <ul class="steps" style="counter-reset:s 4;">
+        <li><b>القدرة:</b> مقاومة دوران (معامل f وطول وأوزان سير ورولات) + رفع المادة — هيكل DIN 22101 مبسط.</li>
+        <li><b>شد السير والتصنيف:</b> الشيت يحسب أقصى شد ويختار تصنيف <span class="ltr">EP</span> قياسي بمعامل أمان 10 (نسيج) أو 7 (ستيل كورد).</li>
+        <li><b>الموتور:</b> قدرة الطبل ÷ كفاءة الحركة 0.9 + هامش 15% → أقرب IEC.</li>
+        <li><b>الإكسسوارات في الـ RFQ:</b> كفر مقاوم للحامض، سكرتات وختم غبار، كاشطة، أغطية — سجلها في «Extra data for supplier».</li>
+      </ul>
+      <div class="card orange" style="margin-top:2px;">
+        <h3>إيه اللي تقديري هنا</h3>
+        <p style="font-size:15px;">معامل المقطع 0.115، منحنى الطول C، أوزان السير والرولات — كلها ESTIMATE لحد ما المورد يبعت كتالوجه.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 9: BELT DATA TABLE ============ -->
+<section class="slide" data-title="السير الناقل — البيانات ومصادرها" data-group="السير الناقل Belt Conveyor">
+  <div class="kicker">السير الناقل — الداتا بتيجي منين</div>
+  <h2>كل خلية صفرا في شيت <span class="tag-wb">BeltConveyor</span> ومصدرها</h2>
+  <div class="cols" style="margin-top:4px;">
+    <div class="col">
+      <table class="data">
+        <tr><th>البيان</th><th>المصدر</th></tr>
+        <tr><td>السعة التصميمية (طن/س)</td><td><span class="src-tag src-process">Process</span> إنتاج الخط + ذروة</td></tr>
+        <tr><td>الكثافة الظاهرية</td><td><span class="src-tag src-lab">Lab</span> أو مكتبة الشيت</td></tr>
+        <tr><td>أقصى حجم بلورة (مم)</td><td><span class="src-tag src-lab">Lab</span> تحليل غربالي</td></tr>
+        <tr><td>حرارة المادة</td><td><span class="src-tag src-process">Process</span> — بتحدد نوع الكفر</td></tr>
+        <tr><td>كاشطة / أكالة / لزجة؟</td><td><span class="src-tag src-lab">Lab</span> + خبرة التشغيل</td></tr>
+      </table>
+    </div>
+    <div class="col">
+      <table class="data">
+        <tr><th>البيان</th><th>المصدر</th></tr>
+        <tr><td>الطول L والرفع H</td><td><span class="src-tag src-site">Site</span> لياوت / قياس</td></tr>
+        <tr><td>سرعة السير</td><td><span class="src-tag src-std">Standard</span> ممارسة: 1-2 م/ث</td></tr>
+        <tr><td>معامل الاحتكاك f = 0.025</td><td><span class="src-tag src-std">Standard</span> نموذجي DIN</td></tr>
+        <tr><td>كفاءة الحركة 0.9 وهامش 15%</td><td><span class="src-tag src-est">Estimate</span> ممارسة شائعة</td></tr>
+        <tr><td>معامل أمان السير 10 / 7</td><td><span class="src-tag src-std">Standard</span> DIN — <span class="src-tag src-est">قيمته ممارسة</span></td></tr>
+        <tr><td>أوزان السير والرولات</td><td><span class="src-tag src-est">Estimate</span> — كتالوج المورد يأكدها</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 10: SCREW DIAGRAM ============ -->
+<section class="slide" data-title="السكرو — الرسم" data-group="السكرو Screw Conveyor">
+  <div class="kicker">المعدة 3 من 5 — السكرو كونفيور <span class="ltr">Screw Conveyor</span></div>
+  <h2>تشريح السكرو — دوس على أي جزء</h2>
+  <div class="sub">طريقة <span class="ltr">CEMA 350</span> كاملة زي دليل <span class="ltr">KWS</span> — نفس صفوف شيت <span class="tag-wb">ScrewConveyor</span></div>
+  <div class="cols">
+    <div class="col" style="flex:1.6;">
+      <div class="diagram-box">
+        <svg viewBox="0 0 720 400">
+          <!-- trough -->
+          <g class="part" data-t="الحوض Trough" data-i="نسبة الملء Trough loading (30% في المثال) من جداول CEMA حسب تصنيف المادة — مواد خفيفة غير كاشطة تاخد ملء أعلى. الغطاء dust-tight لأن الجير والـ MCP بيعلّو غبار.">
+            <path d="M 90 230 L 90 300 A 150 60 0 0 0 630 300 L 630 230" fill="#e8edf5" stroke="#334155" stroke-width="3"/>
+          </g>
+          <!-- screw flights -->
+          <g class="part" data-t="الريش Flights" data-i="القطر بيتحدد من السعة عند أقصى سرعة مسموحة (60 rpm في المثال) — الشيت يحسب أقل قطر ويقترح القياسي (150-500مم) وبعدين يحسب السرعة المطلوبة. الريش الخاصة (مقطعة/شريطية) ليها معامل يزود القدرة.">
+            <path d="M 110 262 q 20 -34 40 0 q 20 34 40 0 q 20 -34 40 0 q 20 34 40 0 q 20 -34 40 0 q 20 34 40 0 q 20 -34 40 0 q 20 34 40 0 q 20 -34 40 0 q 20 34 40 0 q 20 -34 40 0 q 20 34 40 0" fill="none" stroke="#1d4ed8" stroke-width="5"/>
+            <line x1="110" y1="262" x2="610" y2="262" stroke="#334155" stroke-width="7"/>
+          </g>
+          <!-- inlet -->
+          <g class="part" data-t="مدخل المادة Inlet" data-i="السعة Q (طن/س) من الـ mass balance — مثال الشيت: 4 طن/س جير مطفي للميكسر. المادة وخصائصها (كثافة ظاهرية + معامل مادة MF) أهم مدخلين، والـ MF لازم يتجاب من جدول CEMA/KWS للمادة الحقيقية.">
+            <rect x="130" y="150" width="80" height="80" fill="#ffead9" stroke="#ea580c" stroke-width="3"/>
+            <text x="170" y="185" text-anchor="middle" font-size="13.5" font-weight="700" fill="#7c2d12">مدخل</text>
+            <text x="170" y="204" text-anchor="middle" font-size="12" fill="#7c2d12">Q طن/س</text>
+            <path d="M 170 230 l -8 14 l 16 0 z" fill="#ea580c"/>
+          </g>
+          <!-- hanger bearing -->
+          <g class="part" data-t="بلية التعليق Hanger bearing" data-i="نوع البلية (Ball / Roller / None) بيحدد معامل HBF من جدول KWS — بلية عادية أسهل في الصيانة لكن معاملها أعلى = قدرة أكبر. كل 3-4 متر بلية.">
+            <rect x="330" y="236" width="24" height="52" rx="4" fill="#b45309"/>
+            <text x="342" y="316" text-anchor="middle" font-size="12.5" fill="#b45309" font-weight="700">بلية تعليق</text>
+          </g>
+          <!-- outlet -->
+          <g class="part" data-t="مخرج المادة Outlet" data-i="الطول L والرفع H من اللياوت — لو فيه رفع (ميل) الشيت بيضيف قدرة رفع Q×H/367 ويحذر فوق 10° لأن الحمولة بترجع عند التشغيل.">
+            <path d="M 560 300 l -12 26 l 24 0 z" fill="#334155"/>
+            <text x="560" y="348" text-anchor="middle" font-size="13">المخرج</text>
+          </g>
+          <!-- drive -->
+          <g class="part" data-t="مجموعة الحركة Drive" data-i="القدرة = (قدرة احتكاك السكرو الفاضي + قدرة نقل المادة) ÷ كفاءة الحركة 0.88، وبعدين هامش موتور 25% وأقرب IEC. المعادلات من CEMA 350 / دليل KWS.">
+            <rect x="636" y="238" width="56" height="44" rx="6" fill="#64748b"/>
+            <text x="664" y="264" text-anchor="middle" font-size="12" fill="#fff">موتور</text>
+            <text x="664" y="300" text-anchor="middle" font-size="12.5">جيربوكس</text>
+          </g>
+          <line x1="90" y1="370" x2="630" y2="370" stroke="#b45309" stroke-width="1.4" stroke-dasharray="6 4"/>
+          <text x="360" y="390" text-anchor="middle" font-size="13.5" fill="#b45309" font-weight="700">الطول مركز لمركز L (م)</text>
+        </svg>
+      </div>
+    </div>
+    <div class="col">
+      <div class="info-panel" id="info-10"><span class="hint">دوس على الحوض، الريش، المدخل، البلية، المخرج أو الموتور وهنا يظهر دوره ومدخلاته.</span></div>
+      <div class="card">
+        <h3>معادلتا CEMA 350</h3>
+        <p style="font-size:15px; line-height:1.8;">احتكاك: <span class="eq">FHP = L·S·DF·HBF / 10⁶</span> — مادة: <span class="eq">MHP = CFH·L·W·MF·f / 10⁶</span> — إجمالي <span class="eq">= (FHP+MHP)/e</span>. <b>تنبيه:</b> المعادلتين مكتوبتين من معرفتنا لأنهم صور في PDF المرجع — المورد يراجعهم.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 11: SCREW STEPS ============ -->
+<section class="slide" data-title="السكرو — خطوات الاختيار" data-group="السكرو Screw Conveyor">
+  <div class="kicker">السكرو — إزاي بنختاره</div>
+  <h2>طريقة CEMA خطوة بخطوة</h2>
+  <div class="cols" style="margin-top:6px;">
+    <div class="col">
+      <ul class="steps">
+        <li><b>السعة والمادة:</b> Q طن/س من الـ mass balance، والكثافة الظاهرية من المعمل أو المكتبة.</li>
+        <li><b>معامل المادة MF:</b> من جدول <span class="ltr">CEMA / KWS bulk material</span> للمادة الحقيقية (جير، MCP) — <b>اللي في الشيت تخمين لازم يتأكد</b>.</li>
+        <li><b>نسبة الملء والسرعة القصوى:</b> من تصنيف CEMA للمادة (30% و60 rpm في المثال).</li>
+        <li><b>القطر:</b> الشيت يحسب أقل قطر يعدي السعة عند السرعة القصوى ويقترح القياسي — تقدر تفرض قطر بـ override.</li>
+      </ul>
+    </div>
+    <div class="col">
+      <ul class="steps" style="counter-reset:s 4;">
+        <li><b>السرعة المطلوبة:</b> الشيت يرجع يحسب rpm على القطر المختار — فوق السرعة القصوى يطلع CHECK.</li>
+        <li><b>القدرة:</b> FHP (احتكاك) + MHP (مادة) — ومعاملات DF وHBF من جداول KWS جوه الشيت.</li>
+        <li><b>لو فيه ميل:</b> قدرة رفع إضافية، وتصحيح سعة، وتحذير فوق 10° (حمل إعادة التشغيل).</li>
+        <li><b>الموتور:</b> + هامش 25% → أقرب IEC (بحد أدنى 0.75 kW)، وابعت الـ RFQ للمورد يأكد المعادلتين.</li>
+      </ul>
+      <div class="card orange" style="margin-top:2px;">
+        <h3>لسه محتاج تأكيد</h3>
+        <p style="font-size:15px;">نص معادلتي CEMA (صور في المرجع)، قيمة MF للمواد، وDF للأقطار 200/250مم (استيفاء) — المورد أو دليل KWS الورقي يحسمهم.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 12: SCREW DATA TABLE ============ -->
+<section class="slide" data-title="السكرو — البيانات ومصادرها" data-group="السكرو Screw Conveyor">
+  <div class="kicker">السكرو — الداتا بتيجي منين</div>
+  <h2>كل خلية صفرا في شيت <span class="tag-wb">ScrewConveyor</span> ومصدرها</h2>
+  <div class="cols" style="margin-top:4px;">
+    <div class="col">
+      <table class="data">
+        <tr><th>البيان</th><th>المصدر</th></tr>
+        <tr><td>السعة Q (طن/س)</td><td><span class="src-tag src-process">Process</span> mass balance</td></tr>
+        <tr><td>الكثافة الظاهرية</td><td><span class="src-tag src-lab">Lab</span> أو مكتبة الشيت</td></tr>
+        <tr><td>معامل المادة MF</td><td><span class="src-tag src-std">Standard</span> جدول CEMA/KWS — <span class="src-tag src-est">الحالي تخمين</span></td></tr>
+        <tr><td>حرارة المادة</td><td><span class="src-tag src-process">Process</span></td></tr>
+        <tr><td>الطول L والرفع H</td><td><span class="src-tag src-site">Site</span> لياوت / قياس</td></tr>
+      </table>
+    </div>
+    <div class="col">
+      <table class="data">
+        <tr><th>البيان</th><th>المصدر</th></tr>
+        <tr><td>نسبة الملء + السرعة القصوى</td><td><span class="src-tag src-std">Standard</span> تصنيف CEMA للمادة</td></tr>
+        <tr><td>نوع بلية التعليق</td><td><span class="src-tag src-vendor">Vendor</span> — يحدد HBF</td></tr>
+        <tr><td>معامل الريش الخاصة</td><td><span class="src-tag src-std">Standard</span> جدول KWS</td></tr>
+        <tr><td>كفاءة الحركة 0.88</td><td><span class="src-tag src-std">Standard</span> قيمة KWS الموصى بها</td></tr>
+        <tr><td>هامش الموتور 25%</td><td><span class="src-tag src-est">Estimate</span> ممارسة شائعة</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 13: FAN DIAGRAM ============ -->
+<section class="slide" data-title="المروحة — الرسم" data-group="المروحة Fan">
+  <div class="kicker">المعدة 4 من 5 — المروحة <span class="ltr">Fan / Blower</span></div>
+  <h2>نظام السحب والتهوية — دوس على أي جزء</h2>
+  <div class="sub">نفس منطق المواسير (Darcy) بس على هوا — نفس صفوف شيت <span class="tag-wb">Fan</span></div>
+  <div class="cols">
+    <div class="col" style="flex:1.6;">
+      <div class="diagram-box">
+        <svg viewBox="0 0 720 400">
+          <!-- hood / source -->
+          <g class="part" data-t="مصدر الهوا (مجفف / مبرد)" data-i="تصرف الهوا Q (م³/س) من حساب العملية: هوا التجفيف من حمل الرطوبة في الـ dryer، وهوا المبرد من حمل التبريد. درجة الحرارة عند المروحة بتحدد الكثافة — والشيت يصححها.">
+            <rect x="30" y="240" width="110" height="90" rx="10" fill="#ffead9" stroke="#ea580c" stroke-width="3"/>
+            <text x="85" y="280" text-anchor="middle" font-size="13.5" font-weight="700" fill="#7c2d12">المجفف</text>
+            <text x="85" y="298" text-anchor="middle" font-size="12" fill="#7c2d12">Q م³/س + حرارة</text>
+          </g>
+          <!-- duct -->
+          <g class="part" data-t="مجاري الهوا Ducts" data-i="الطول والقطر والخشونة ومجموع K من اللياوت — الشيت يحسب السرعة (لازم 8-20 م/ث وإلا CHECK) وفقد الاحتكاك بـ Darcy/Swamee-Jain زي المواسير بالظبط.">
+            <line x1="140" y1="285" x2="260" y2="285" stroke="#334155" stroke-width="18"/>
+            <text x="200" y="265" text-anchor="middle" font-size="13" font-weight="700">Duct: L + Ø + ΣK</text>
+          </g>
+          <!-- scrubber -->
+          <g class="part" data-t="الغسيل Scrubber / الفلتر" data-i="فقد الضغط في الـ scrubber (1500 Pa في المثال) رقم المورد من منحنى الجهاز — ده أكبر بند غالباً في ضغط المروحة، والمادة FRP لأن الأبخرة حمضية (HF/HCl).">
+            <rect x="260" y="200" width="120" height="150" rx="12" fill="#d9f2ee" stroke="#0f766e" stroke-width="3"/>
+            <path d="M 275 240 q 30 25 0 50 q 30 25 0 50" fill="none" stroke="#0f766e" stroke-width="3"/>
+            <text x="320" y="230" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f766e">سكرابر ΔP</text>
+            <text x="320" y="370" text-anchor="middle" font-size="12.5" fill="#0f766e">فقد الضغط من المورد</text>
+          </g>
+          <!-- fan -->
+          <g class="part" data-t="المروحة Fan" data-i="الضغط الكلي = فقد المجاري + السكرابر + الفقد الآخر (دامبر/شباك/كاتم) + ضغط السرعة عند الخروج، وعليه هامش 10%. القدرة = Q × الضغط ÷ الكفاءة (60% مفروضة — ESTIMATE). نوع المثال: طرد مركزي FRP مقاوم للأحماض.">
+            <circle cx="470" cy="285" r="46" fill="#fff" stroke="#1d4ed8" stroke-width="4"/>
+            <path d="M 445 310 A 32 32 0 0 1 500 262" fill="none" stroke="#1d4ed8" stroke-width="4"/>
+            <path d="M 505 256 l 9 -7 l -3 11 z" fill="#1d4ed8"/>
+            <rect x="522" y="268" width="52" height="34" rx="6" fill="#64748b"/>
+            <text x="548" y="290" text-anchor="middle" font-size="12" fill="#fff">موتور</text>
+            <text x="470" y="352" text-anchor="middle" font-size="14" font-weight="700">مروحة طرد مركزي FRP</text>
+          </g>
+          <!-- stack -->
+          <g class="part" data-t="الشيمينة Stack" data-i="الفقد الآخر: دامبر، خروج الشيمينة، كاتم صوت — 300 Pa في المثال. قيود الضوضاء ووجود drain في أقل نقطة مسجلة في بيانات المورد بالشيت.">
+            <line x1="470" y1="239" x2="470" y2="110" stroke="#334155" stroke-width="18"/>
+            <line x1="470" y1="110" x2="530" y2="110" stroke="#334155" stroke-width="18"/>
+            <text x="560" y="100" font-size="13">خروج للجو</text>
+          </g>
+          <line x1="380" y1="285" x2="426" y2="285" stroke="#334155" stroke-width="18"/>
+          <text x="360" y="50" text-anchor="middle" font-size="13.5" fill="#5b6779">اتجاه الهوا: من المجفف → السكرابر → المروحة → الشيمينة</text>
+          <path d="M 150 240 l 40 0 m -10 -7 l 10 7 l -10 7" stroke="#1d4ed8" stroke-width="2.5" fill="none"/>
+        </svg>
+      </div>
+    </div>
+    <div class="col">
+      <div class="info-panel" id="info-13"><span class="hint">دوس على المجفف، المجاري، السكرابر، المروحة أو الشيمينة وهنا يظهر دوره ومدخلاته.</span></div>
+      <div class="card">
+        <h3>المعادلة الحاكمة</h3>
+        <p style="font-size:15.5px; line-height:1.8;">قدرة المحور <span class="eq">P = Q × ΔP_total / η</span> — والـ ΔP مجموع: احتكاك مجاري + سكرابر + فقد آخر + ضغط سرعة، كله + هامش 10%، وموتور +15%.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 14: FAN STEPS ============ -->
+<section class="slide" data-title="المروحة — خطوات الاختيار" data-group="المروحة Fan">
+  <div class="kicker">المروحة — إزاي بنختارها</div>
+  <h2>من تصرف الهوا لحد الموتور</h2>
+  <div class="cols" style="margin-top:6px;">
+    <div class="col">
+      <ul class="steps">
+        <li><b>تصرف الهوا Q:</b> من حساب التجفيف/التبريد/الشفط (12000 م³/س في المثال).</li>
+        <li><b>ظروف الغاز:</b> حرارة، تركيز أتربة وأبخرة — بتحدد الكثافة ومادة المروحة (FRP للأحماض).</li>
+        <li><b>مسار المجاري:</b> أطوال، أقطار، كواع، مخارج — من اللياوت.</li>
+        <li><b>الشيت يحسب:</b> سرعة (ويفحص 8-20 م/ث) → فقد احتكاك Darcy → ضغط سرعة عند الخروج.</li>
+      </ul>
+    </div>
+    <div class="col">
+      <ul class="steps" style="counter-reset:s 4;">
+        <li><b>اجمع الضغط الكلي:</b> مجاري + سكرابر (رقم المورد) + فقد آخر، وعليه هامش 10%.</li>
+        <li><b>القدرة:</b> Q × الضغط ÷ كفاءة مفروضة 60% — <b>الكفاءة ESTIMATE، منحنى المورد يأكدها</b>.</li>
+        <li><b>الموتور:</b> +15% → أقرب IEC.</li>
+        <li><b>الـ RFQ:</b> النوع (طرد مركزي FRP)، الحركة (direct coupled)، drain، قيود الضوضاء، VFD — كلها في Extra data.</li>
+      </ul>
+      <div class="card orange" style="margin-top:2px;">
+        <h3>نقطة ضبط مهمة</h3>
+        <p style="font-size:15px;">لو السرعة في المجاري أقل من 8 م/ث الأتربة بترسب وتسد، وفوق 20 الاحتكاك بياكل قدرة — الشيت بيراقب ده في Checks.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 15: FAN DATA TABLE ============ -->
+<section class="slide" data-title="المروحة — البيانات ومصادرها" data-group="المروحة Fan">
+  <div class="kicker">المروحة — الداتا بتيجي منين</div>
+  <h2>كل خلية صفرا في شيت <span class="tag-wb">Fan</span> ومصدرها</h2>
+  <div class="cols" style="margin-top:4px;">
+    <div class="col">
+      <table class="data">
+        <tr><th>البيان</th><th>المصدر</th></tr>
+        <tr><td>التصرف Q (ظروف فعلية)</td><td><span class="src-tag src-process">Process</span> حساب تجفيف/شفط</td></tr>
+        <tr><td>تركيب الغاز وحرارته</td><td><span class="src-tag src-process">Process</span></td></tr>
+        <tr><td>تركيز الأتربة/الرذاذ</td><td><span class="src-tag src-lab">Lab</span> قياس / حدود بيئية</td></tr>
+        <tr><td>الضغط الجوي بالموقع</td><td><span class="src-tag src-site">Site</span></td></tr>
+      </table>
+    </div>
+    <div class="col">
+      <table class="data">
+        <tr><th>البيان</th><th>المصدر</th></tr>
+        <tr><td>طول وقطر وخشونة المجاري + K</td><td><span class="src-tag src-site">Site</span> + <span class="src-tag src-std">Standard</span> جداول</td></tr>
+        <tr><td>فقد ضغط السكرابر/الفلتر</td><td><span class="src-tag src-vendor">Vendor</span> منحنى الجهاز</td></tr>
+        <tr><td>فقد آخر (دامبر/شباك/كاتم)</td><td><span class="src-tag src-vendor">Vendor</span> / Standard</td></tr>
+        <tr><td>هامش ضغط 10%</td><td><span class="src-tag src-est">Estimate</span></td></tr>
+        <tr><td>كفاءة المروحة والحركة 60%</td><td><span class="src-tag src-est">Estimate</span> — المورد يأكدها</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 16: TANK DIAGRAM ============ -->
+<section class="slide" data-title="التانك — الرسم" data-group="التانك والتقليب Tank">
+  <div class="kicker">المعدة 5 من 5 — التانك والتقليب <span class="ltr">Tank & Agitator</span></div>
+  <h2>تشريح التانك — دوس على أي جزء</h2>
+  <div class="sub">الحجم من زمن البقاء — نفس صفوف شيت <span class="tag-wb">Tank</span></div>
+  <div class="cols">
+    <div class="col" style="flex:1.6;">
+      <div class="diagram-box">
+        <svg viewBox="0 0 720 400">
+          <!-- tank -->
+          <g class="part" data-t="جسم التانك Shell" data-i="الحجم الشغال = التدفق × زمن البقاء (3.2 × 24 = 76.8 م³ في المثال)، والحجم الكلي = الشغال ÷ 85%. القطر من نسبة H/D (1.2 نموذجي) والارتفاع بيتبعه — الشيت يقرب القطر لفوق 0.1 م. المادة: صلب كربوني ببطانة ربر للحامض.">
+            <rect x="230" y="90" width="220" height="260" rx="6" fill="#e8edf5" stroke="#334155" stroke-width="3"/>
+            <rect x="238" y="160" width="204" height="182" fill="#8fb6ff" opacity="0.55"/>
+            <ellipse cx="340" cy="90" rx="110" ry="18" fill="#e8edf5" stroke="#334155" stroke-width="3"/>
+          </g>
+          <!-- agitator -->
+          <g class="part" data-t="الموتور والمقلب Agitator" data-i="لو فيه تقليب (معلقات زي lime milk): القدرة النوعية kW/m³ من طبيعة المهمة — خلط بسيط أقل، تعليق أتربة أكتر (0.5 في المثال). الشيت يضربها في الحجم الكلي ويقترح موتور IEC. الرقم ESTIMATE — المورد يصمم الريشة والعمود.">
+            <rect x="316" y="30" width="48" height="34" rx="6" fill="#64748b"/>
+            <text x="340" y="52" text-anchor="middle" font-size="11.5" fill="#fff">موتور</text>
+            <line x1="340" y1="64" x2="340" y2="300" stroke="#334155" stroke-width="6"/>
+            <path d="M 305 300 l 70 0 m -64 -12 l 58 0" stroke="#1d4ed8" stroke-width="6"/>
+            <text x="470" y="300" font-size="12.5" fill="#1d4ed8" font-weight="700">ريش التقليب</text>
+          </g>
+          <!-- level -->
+          <g class="part" data-t="منسوب التشغيل Working level" data-i="Max fill 85% بيسيب فراغ للتمدد والرغوة والتحكم — ده اللي بيحول الحجم الشغال لكلي.">
+            <line x1="238" y1="160" x2="442" y2="160" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="7 4"/>
+            <text x="452" y="156" font-size="12.5" fill="#1d4ed8">منسوب 85%</text>
+          </g>
+          <!-- nozzles -->
+          <g class="part" data-t="الفتحات Nozzles" data-i="فتحة دخول وخروج، manway علوي، vent على السكرابر، تجهيزات منسوب — مسجلة في Notes بالشيت عشان المورد يرسمها.">
+            <circle cx="230" cy="330" r="10" fill="#fff" stroke="#334155" stroke-width="3"/>
+            <text x="180" y="356" font-size="12.5">خروج سفلي</text>
+            <circle cx="340" cy="82" r="12" fill="#fff" stroke="#334155" stroke-width="3"/>
+            <text x="370" y="72" font-size="12.5">Manway + Vent</text>
+          </g>
+          <!-- dims -->
+          <line x1="230" y1="370" x2="450" y2="370" stroke="#b45309" stroke-width="1.4" stroke-dasharray="6 4"/>
+          <text x="340" y="390" text-anchor="middle" font-size="13.5" fill="#b45309" font-weight="700">القطر D</text>
+          <line x1="480" y1="90" x2="480" y2="350" stroke="#b45309" stroke-width="1.4" stroke-dasharray="6 4"/>
+          <text x="490" y="225" font-size="13.5" fill="#b45309" font-weight="700">الارتفاع H</text>
+          <text x="90" y="140" font-size="13" fill="#5b6779">كتلة السائل ممتلئ = حجم × كثافة</text>
+          <text x="90" y="160" font-size="13" fill="#5b6779">— مهم لأساس التانك والحوامل</text>
+        </svg>
+      </div>
+    </div>
+    <div class="col">
+      <div class="info-panel" id="info-16"><span class="hint">دوس على الجسم، المقلب، المنسوب أو الفتحات وهنا يظهر دوره ومدخلاته.</span></div>
+      <div class="card">
+        <h3>حدود الشيت</h3>
+        <p style="font-size:15.5px; line-height:1.7;">الشيت يحسب الحجم والأبعاد وقدرة التقليب التقديرية بس. <b>سماكة الجسم والتصميم الإنشائي مش محسوبين</b> — دول على المورد وكود الأوعية.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 17: TANK STEPS ============ -->
+<section class="slide" data-title="التانك — خطوات الاختيار" data-group="التانك والتقليب Tank">
+  <div class="kicker">التانك — إزاي بنختاره</div>
+  <h2>من زمن البقاء لحد رسم المورد</h2>
+  <div class="cols" style="margin-top:6px;">
+    <div class="col">
+      <ul class="steps">
+        <li><b>زمن البقاء:</b> قرار عمليات — تانك يوم حمض = 24 ساعة (تغطي يوم تشغيل كامل لو التوريد اتأخر).</li>
+        <li><b>الحجم:</b> تدفق × زمن = حجم شغال، و÷ 85% = كلي.</li>
+        <li><b>الأبعاد:</b> H/D حوالي 1-1.5 ممارسة اقتصادية — الشيت يقترح D وH وكتلة السائل.</li>
+        <li><b>النوع والضغط:</b> رأسي قاع مسطح، جوي أو ضغط بسيط — من العملية.</li>
+      </ul>
+    </div>
+    <div class="col">
+      <ul class="steps" style="counter-reset:s 4;">
+        <li><b>التقليب؟</b> لو معلقات (lime milk) نعم — قدرة نوعية kW/m³ حسب المهمة، والشيت يقترح الموتور.</li>
+        <li><b>المادة والبطانة:</b> صلب + ربر لايند للحامض — قرار تآكل مع المورد.</li>
+        <li><b>الفتحات:</b> manway، خروج سفلي، vent على السكرابر، تجهيزات منسوب — في Notes.</li>
+        <li><b>الـ RFQ:</b> المورد يصمم السماكة والحوامل والمقلب نهائياً — الشيت أولي للميزانية.</li>
+      </ul>
+      <div class="card orange" style="margin-top:2px;">
+        <h3>تنبيه</h3>
+        <p style="font-size:15px;">قدرة التقليب ESTIMATE بامتياز — تصميم الريشة والعمود والـ baffles شغل مورد متخصص.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 18: TANK DATA TABLE ============ -->
+<section class="slide" data-title="التانك — البيانات ومصادرها" data-group="التانك والتقليب Tank">
+  <div class="kicker">التانك — الداتا بتيجي منين</div>
+  <h2>كل خلية صفرا في شيت <span class="tag-wb">Tank</span> ومصدرها</h2>
+  <div class="cols" style="margin-top:4px;">
+    <div class="col">
+      <table class="data">
+        <tr><th>البيان</th><th>المصدر</th></tr>
+        <tr><td>السائل وكثافته وحرارته</td><td><span class="src-tag src-process">Process</span> + <span class="src-tag src-lab">Lab</span></td></tr>
+        <tr><td>التدفق داخل/خارج</td><td><span class="src-tag src-process">Process</span> mass balance</td></tr>
+        <tr><td>زمن البقاء المطلوب</td><td><span class="src-tag src-process">Process</span> فلسفة تخزين/توريد</td></tr>
+        <tr><td>نسبة الملء القصوى 85%</td><td><span class="src-tag src-std">Standard</span> ممارسة شائعة</td></tr>
+      </table>
+    </div>
+    <div class="col">
+      <table class="data">
+        <tr><th>البيان</th><th>المصدر</th></tr>
+        <tr><td>نسبة H/D = 1.2</td><td><span class="src-tag src-est">Estimate</span> ممارسة اقتصادية</td></tr>
+        <tr><td>نوع التانك وضغط التصميم</td><td><span class="src-tag src-process">Process</span></td></tr>
+        <tr><td>محتاج تقليب؟ وقدرته النوعية</td><td><span class="src-tag src-process">Process</span> + <span class="src-tag src-est">Estimate</span> kW/m³</td></tr>
+        <tr><td>المادة والبطانة والفتحات</td><td><span class="src-tag src-vendor">Vendor</span> + متطلبات العملية</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 19: SYSTEM 1 - GRANULATION TRAIN ============ -->
+<section class="slide" data-title="السيستم 1: خط التحبيب" data-group="أنظمة المصنع">
+  <div class="kicker">رسمة سيستم 1 من 3</div>
+  <h2>خط التحبيب والتجفيف — المعدات الخمسة في مكانها</h2>
+  <div class="sub">هنا بتلاقي كل معدة حسبناها واقفة فين في الخط — دوس على أي معدة</div>
+  <div class="diagram-box" style="flex:1;">
+    <svg viewBox="0 0 1180 480">
+      <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#1d4ed8"/></marker></defs>
+      <!-- hopper + screw -->
+      <g class="part" data-t="هوبر الجير + سكرو التغذية (SC)" data-i="هوبر 8م³ وسكرو مزدوج عند الخلاط في مصنعك — في التصميم الجديد: سكرو CEMA 350 بيغذي الجير للميكسر بمعدل ثابت. شيت ScrewConveyor.">
+        <path d="M 40 60 L 150 60 L 120 150 L 70 150 Z" fill="#e8edf5" stroke="#334155" stroke-width="2.5"/>
+        <text x="95" y="45" text-anchor="middle" font-size="14" font-weight="700">هوبر جير</text>
+        <rect x="60" y="150" width="130" height="34" rx="8" fill="#dbe7ff" stroke="#1d4ed8" stroke-width="2.5"/>
+        <text x="125" y="172" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1d4ed8">سكرو SC-101</text>
+      </g>
+      <!-- acid tank + pump -->
+      <g class="part" data-t="تانك الحمض + الطلمبة (T + P)" data-i="تانك يوم حمض فوسفوريك (شيت Tank) يغذي الميكسر عن طريق طلمبة (شيت Pump) — نفس مثال P-101 في الشيت: 3.2 م³/س.">
+        <rect x="60" y="280" width="90" height="110" rx="6" fill="#dbe7ff" stroke="#1d4ed8" stroke-width="2.5"/>
+        <text x="105" y="270" text-anchor="middle" font-size="13.5" font-weight="700">تانك حمض T-101</text>
+        <circle cx="190" cy="360" r="22" fill="#fff" stroke="#ea580c" stroke-width="3.5"/>
+        <text x="190" y="404" text-anchor="middle" font-size="12.5" font-weight="700">P-101</text>
+        <line x1="150" y1="360" x2="168" y2="360" stroke="#334155" stroke-width="5"/>
+        <line x1="212" y1="360" x2="270" y2="240" stroke="#334155" stroke-width="5"/>
+      </g>
+      <!-- mixer -->
+      <g class="part" data-t="الميكسر (خلاط المحاريث)" data-i="خلاط ploughshare على عمود واحد مع choppers لكسر التكتلات — هنا بيتم التفاعل بين الحمض والجير. دي أهم معدة في الخط وجودة الخلط فيها بتحدد جودة المنتج.">
+        <rect x="250" y="120" width="180" height="90" rx="16" fill="#ffead9" stroke="#ea580c" stroke-width="3"/>
+        <circle cx="300" cy="165" r="12" fill="none" stroke="#ea580c" stroke-width="3"/>
+        <circle cx="340" cy="165" r="12" fill="none" stroke="#ea580c" stroke-width="3"/>
+        <circle cx="380" cy="165" r="12" fill="none" stroke="#ea580c" stroke-width="3"/>
+        <text x="340" y="106" text-anchor="middle" font-size="14.5" font-weight="700" fill="#7c2d12">الميكسر (تفاعل حمض + جير)</text>
+      </g>
+      <!-- granulator -->
+      <g class="part" data-t="المحبب الأسطواني Drum granulator" data-i="أسطوانة دوارة بتحول العجينة لحبيبات — تصميمها (قطر، طول، ميل، سرعة) شغل بروسيس متخصص، مش من الشيت ده.">
+        <g transform="rotate(-4 530 165)">
+          <rect x="460" y="135" width="150" height="60" rx="30" fill="#dbe7ff" stroke="#1d4ed8" stroke-width="3"/>
+        </g>
+        <text x="535" y="120" text-anchor="middle" font-size="14" font-weight="700">المحبب</text>
+      </g>
+      <!-- dryer -->
+      <g class="part" data-t="المجفف Dryer" data-i="أسطوانة دوارة بتشيل الرطوبة بالهوا السخن — تصرف هوا التجفيف هو مدخل Q في شيت Fan.">
+        <g transform="rotate(-3 720 165)">
+          <rect x="650" y="135" width="150" height="60" rx="30" fill="#fde8e8" stroke="#b91c1c" stroke-width="3"/>
+        </g>
+        <text x="725" y="120" text-anchor="middle" font-size="14" font-weight="700">المجفف</text>
+        <path d="M 780 140 q 30 -40 60 -55" stroke="#b91c1c" stroke-width="3" fill="none" stroke-dasharray="5 4"/>
+        <text x="850" y="80" font-size="12" fill="#b91c1c">هوا خامل → السكرابر (سيستم 3)</text>
+      </g>
+      <!-- bucket elevator -->
+      <g class="part" data-t="الساقية Bucket elevator" data-i="بترفع المنتج للغربال — في مصنعك الارتفاع من الأرض لأعلى الرأس 10.5 م. حسابها مش متغطي في الشيت لسه (على قائمة الإضافات).">
+        <rect x="830" y="130" width="40" height="270" rx="8" fill="#e8edf5" stroke="#334155" stroke-width="2.5"/>
+        <circle cx="850" cy="130" r="16" fill="#fff" stroke="#334155" stroke-width="2.5"/>
+        <text x="850" y="425" text-anchor="middle" font-size="13" font-weight="700">ساقية</text>
+      </g>
+      <!-- screen -->
+      <g class="part" data-t="الغربال Screen" data-i="غربال مربع بيفصل الحبيبات: المقاس المضبوط منتج، الناعم يرجع للميكسر (recycle)، والكبير يتكسر ويرجع.">
+        <rect x="900" y="110" width="110" height="50" rx="8" fill="#d9f2ee" stroke="#0f766e" stroke-width="2.5" transform="rotate(8 955 135)"/>
+        <text x="955" y="95" text-anchor="middle" font-size="14" font-weight="700" fill="#0f766e">غربال</text>
+        <path d="M 930 160 q -20 60 -10 110" stroke="#0f766e" stroke-width="2.5" fill="none" stroke-dasharray="5 4"/>
+        <text x="860" y="245" font-size="11.5" fill="#0f766e">ناعم يرجع</text>
+      </g>
+      <!-- cooler -->
+      <g class="part" data-t="المبرد Cooler" data-i="أسطوانة تبريد بالهوا — هواها كمان مروحة (شيت Fan).">
+        <rect x="940" y="290" width="140" height="55" rx="27" fill="#dbe7ff" stroke="#1d4ed8" stroke-width="3" transform="rotate(3 1010 317)"/>
+        <text x="1010" y="278" text-anchor="middle" font-size="14" font-weight="700">المبرد</text>
+      </g>
+      <!-- product belt -->
+      <g class="part" data-t="سير المنتج (BC)" data-i="سير ناقل مطاطي ينقل المنتج للمخزن — نفس مثال BC-101 في الشيت: 25 طن/س، 40م، رفع 8م. شيت BeltConveyor.">
+        <line x1="880" y1="430" x2="1130" y2="400" stroke="#1b2432" stroke-width="10"/>
+        <text x="1000" y="458" text-anchor="middle" font-size="13.5" font-weight="700">سير منتج BC-101 → المخزن</text>
+      </g>
+      <!-- flow arrows -->
+      <line x1="190" y1="167" x2="248" y2="165" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arr)"/>
+      <line x1="430" y1="165" x2="458" y2="165" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arr)"/>
+      <line x1="612" y1="165" x2="648" y2="165" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arr)"/>
+      <line x1="802" y1="180" x2="828" y2="220" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arr)"/>
+      <line x1="872" y1="160" x2="900" y2="140" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arr)"/>
+      <line x1="960" y1="168" x2="985" y2="288" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arr)"/>
+      <line x1="945" y1="345" x2="900" y2="420" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arr)"/>
+    </svg>
+  </div>
+  <div class="info-panel" id="info-19" style="margin-top:8px;"><span class="hint">دوس على أي معدة في الخط — <b>المعدات اللي ليها شيت حساب:</b> السكرو، الطلمبة، التانك، السير، والمروحة (في سيستم الهوا).</span></div>
+</section>
+
+<!-- ============ SLIDE 20: SYSTEM 2 - LIQUIDS ============ -->
+<section class="slide" data-title="السيستم 2: السوائل والجرعات" data-group="أنظمة المصنع">
+  <div class="kicker">رسمة سيستم 2 من 3</div>
+  <h2>نظام تداول السوائل — التانكات والطلمبات والتقليب</h2>
+  <div class="sub">حمض فوسفوريك + لبن الجير (lime milk) — دوس على أي معدة</div>
+  <div class="diagram-box" style="flex:1;">
+    <svg viewBox="0 0 1180 430">
+      <defs><marker id="arr2" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#1d4ed8"/></marker></defs>
+      <!-- acid storage -->
+      <g class="part" data-t="مخزن الحمض الرئيسي" data-i="استقبال حمض الفوسفوريك 54% P2O5 — حجمه من سعة الاستهلاك × أيام التخزين. شيت Tank بحساب زمن بقاء أكبر.">
+        <rect x="60" y="120" width="150" height="220" rx="8" fill="#dbe7ff" stroke="#1d4ed8" stroke-width="3"/>
+        <rect x="68" y="200" width="134" height="132" fill="#8fb6ff" opacity="0.55"/>
+        <text x="135" y="105" text-anchor="middle" font-size="14.5" font-weight="700">مخزن حمض رئيسي</text>
+      </g>
+      <!-- transfer pump -->
+      <g class="part" data-t="طلمبة نقل (P)" data-i="بتملأ تانك اليوم من المخزن — حسابها في شيت Pump: تدفق أكبر عشان الملء يتم في وقت معقول.">
+        <circle cx="290" cy="330" r="24" fill="#fff" stroke="#ea580c" stroke-width="4"/>
+        <text x="290" y="378" text-anchor="middle" font-size="13" font-weight="700">طلمبة نقل</text>
+      </g>
+      <!-- day tank -->
+      <g class="part" data-t="تانك اليوم T-101" data-i="تانك اليوم: زمن بقاء 24 ساعة (76.8 م³ في مثال الشيت) — بيدي استقرار للجرعة حتى لو المخزن اتقطع.">
+        <rect x="420" y="140" width="120" height="200" rx="8" fill="#dbe7ff" stroke="#1d4ed8" stroke-width="3"/>
+        <text x="480" y="125" text-anchor="middle" font-size="14" font-weight="700">تانك يوم T-101</text>
+      </g>
+      <!-- dosing pump -->
+      <g class="part" data-t="طلمبة الجرعة P-101" data-i="مثال الشيت بالظبط: 3.2 م³/س حمض للميكسر، رفع 6م، محبس تحكم بفقد 0.5 بار — المكسب هنا إن الجرعة بتتحكم فيها بنسبة التفاعل.">
+        <circle cx="620" cy="330" r="24" fill="#fff" stroke="#ea580c" stroke-width="4"/>
+        <text x="620" y="378" text-anchor="middle" font-size="13" font-weight="700">P-101 جرعة</text>
+        <rect x="655" y="318" width="30" height="22" rx="4" fill="#b91c1c"/>
+        <text x="700" y="310" font-size="11.5" fill="#b91c1c">محبس تحكم</text>
+      </g>
+      <!-- lime milk tank -->
+      <g class="part" data-t="تانك لبن الجير + مقلب (T + Agitator)" data-i="معلقات لازم تقليب مستمر وإلا بترسب — هنا خانة Agitator = Yes في شيت Tank، وقدرة نوعية أعلى من الخلط البسيط. المثال: 0.5 kW/m³ (ESTIMATE).">
+        <rect x="830" y="140" width="130" height="200" rx="8" fill="#d9f2ee" stroke="#0f766e" stroke-width="3"/>
+        <rect x="872" y="100" width="46" height="30" rx="6" fill="#64748b"/>
+        <line x1="895" y1="130" x2="895" y2="300" stroke="#334155" stroke-width="5"/>
+        <path d="M 862 300 l 66 0" stroke="#0f766e" stroke-width="6"/>
+        <text x="895" y="85" text-anchor="middle" font-size="14" font-weight="700" fill="#0f766e">تانك lime milk + مقلب</text>
+      </g>
+      <!-- lime pump -->
+      <g class="part" data-t="طلمبة لبن الجير (P)" data-i="معلقات = لزوجة أعلى وتآكل — نفس شيت Pump بس بخصائص lime milk من المكتبة، وانتبه: السرعات الأعلى بتاكل المكونات.">
+        <circle cx="1020" cy="330" r="24" fill="#fff" stroke="#ea580c" stroke-width="4"/>
+        <text x="1020" y="378" text-anchor="middle" font-size="13" font-weight="700">طلمبة lime milk</text>
+      </g>
+      <!-- to mixer -->
+      <rect x="520" y="40" width="140" height="50" rx="12" fill="#ffead9" stroke="#ea580c" stroke-width="3"/>
+      <text x="590" y="70" text-anchor="middle" font-size="14.5" font-weight="700" fill="#7c2d12">الميكسر</text>
+      <line x1="210" y1="330" x2="266" y2="330" stroke="#334155" stroke-width="5"/>
+      <line x1="314" y1="330" x2="420" y2="330" stroke="#334155" stroke-width="5"/>
+      <line x1="540" y1="330" x2="596" y2="330" stroke="#334155" stroke-width="5"/>
+      <line x1="644" y1="322" x2="590" y2="92" stroke="#334155" stroke-width="5"/>
+      <line x1="960" y1="330" x2="996" y2="330" stroke="#334155" stroke-width="5"/>
+      <line x1="1044" y1="320" x2="1100" y2="265" stroke="#334155" stroke-width="5"/>
+      <line x1="1100" y1="265" x2="1100" y2="60" stroke="#334155" stroke-width="5"/>
+      <line x1="1100" y1="60" x2="662" y2="60" stroke="#334155" stroke-width="5"/>
+      <text x="135" y="380" font-size="12.5" fill="#5b6779">كل خط: L وØ وK في شيت Pump</text>
+    </svg>
+  </div>
+  <div class="info-panel" id="info-20" style="margin-top:8px;"><span class="hint">سيستم السوائل = شيتين بس: <b>Tank</b> للحجم والتقليب، و<b>Pump</b> لكل خط نقل. دوس على أي معدة للتفاصيل.</span></div>
+</section>
+
+<!-- ============ SLIDE 21: SYSTEM 3 - AIR ============ -->
+<section class="slide" data-title="السيستم 3: الهوا والتخلص من الأتربة" data-group="أنظمة المصنع">
+  <div class="kicker">رسمة سيستم 3 من 3</div>
+  <h2>نظام الهوا وغسيل الأبخرة — دورة المروحة كاملة</h2>
+  <div class="sub">ده السيستم اللي مثال F-101 في الشيت مبني عليه — دوس على أي جزء</div>
+  <div class="diagram-box" style="flex:1;">
+    <svg viewBox="0 0 1180 420">
+      <defs><marker id="arr3" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#0f766e"/></marker></defs>
+      <!-- dryer -->
+      <g class="part" data-t="المجفف" data-i="مصدر الهوا المحمل بالرطوبة والأتربة والأبخرة الحمضية — التصرف 12000 م³/س في مثال الشيت.">
+        <rect x="50" y="180" width="150" height="70" rx="35" fill="#fde8e8" stroke="#b91c1c" stroke-width="3"/>
+        <text x="125" y="165" text-anchor="middle" font-size="14" font-weight="700">المجفف</text>
+      </g>
+      <!-- cyclone -->
+      <g class="part" data-t="سيكلون" data-i="فصل أولي للأتربة الخشنة قبل الغسيل — فقد ضغطه بيتجمع مع فقد السكرابر في الشيت.">
+        <path d="M 280 160 L 360 160 L 345 300 L 295 300 Z" fill="#e8edf5" stroke="#334155" stroke-width="2.5"/>
+        <text x="320" y="140" text-anchor="middle" font-size="13.5" font-weight="700">سيكلون</text>
+        <text x="320" y="325" text-anchor="middle" font-size="11.5" fill="#5b6779">أتربة ترجع للخط</text>
+      </g>
+      <!-- scrubber -->
+      <g class="part" data-t="سكرابر الغسيل" data-i="غسيل الأبخرة الحمضية (HF/HCl) بمحلول — فقد الضغط 1500 Pa في المثال من منحنى المورد، وده أكبر بند في ضغط المروحة.">
+        <rect x="440" y="120" width="110" height="200" rx="14" fill="#d9f2ee" stroke="#0f766e" stroke-width="3"/>
+        <path d="M 455 170 q 27 30 0 60 q 27 30 0 60" fill="none" stroke="#0f766e" stroke-width="3"/>
+        <text x="495" y="100" text-anchor="middle" font-size="14" font-weight="700" fill="#0f766e">سكرابر</text>
+        <text x="495" y="345" text-anchor="middle" font-size="11.5" fill="#5b6779">ΔP من المورد</text>
+      </g>
+      <!-- fan -->
+      <g class="part" data-t="مروحة السحب F-101" data-i="مثال الشيت: مروحة طرد مركزي FRP بتشد كل الفقد اللي قبلها (مجاري + سيكلون + سكرابر + فقد آخر) وتدفع للشيمينة. الكفاءة 60% مفروضة — المورد يأكدها بالمنحنى.">
+        <circle cx="680" cy="230" r="50" fill="#fff" stroke="#1d4ed8" stroke-width="4.5"/>
+        <path d="M 652 258 A 36 36 0 0 1 712 204" fill="none" stroke="#1d4ed8" stroke-width="4.5"/>
+        <path d="M 717 198 l 10 -7 l -3 12 z" fill="#1d4ed8"/>
+        <rect x="736" y="212" width="56" height="36" rx="6" fill="#64748b"/>
+        <text x="764" y="235" text-anchor="middle" font-size="12" fill="#fff">موتور</text>
+        <text x="680" y="310" text-anchor="middle" font-size="14.5" font-weight="700">F-101 (FRP)</text>
+      </g>
+      <!-- stack -->
+      <g class="part" data-t="الشيمينة" data-i="خروج للجو — فقد الخروج والدامبر وكاتم الصوت متجمعة في «Other losses» (300 Pa).">
+        <rect x="860" y="60" width="44" height="260" fill="#e8edf5" stroke="#334155" stroke-width="2.5"/>
+        <text x="882" y="45" text-anchor="middle" font-size="13.5" font-weight="700">شيمينة</text>
+        <path d="M 905 90 q 60 -25 110 -10" stroke="#5b6779" stroke-width="2" fill="none" stroke-dasharray="4 4"/>
+        <text x="1000" y="65" font-size="12" fill="#5b6779">هوا معالج</text>
+      </g>
+      <!-- cooler fan -->
+      <g class="part" data-t="مروحة المبرد" data-i="المبرد محتاج هوا تبريد — مروحة تانية بنفس منطق شيت Fan، بس غالباً هوا نظيف = مروحة عادية مش FRP.">
+        <circle cx="125" cy="370" r="26" fill="#fff" stroke="#1d4ed8" stroke-width="3.5"/>
+        <text x="125" y="410" text-anchor="middle" font-size="12.5" font-weight="700">مروحة مبرد</text>
+      </g>
+      <!-- arrows -->
+      <line x1="200" y1="215" x2="278" y2="215" stroke="#0f766e" stroke-width="4" marker-end="url(#arr3)"/>
+      <line x1="362" y1="215" x2="438" y2="215" stroke="#0f766e" stroke-width="4" marker-end="url(#arr3)"/>
+      <line x1="552" y1="225" x2="628" y2="230" stroke="#0f766e" stroke-width="4" marker-end="url(#arr3)"/>
+      <line x1="730" y1="225" x2="858" y2="150" stroke="#0f766e" stroke-width="4" marker-end="url(#arr3)"/>
+      <text x="660" y="395" text-anchor="middle" font-size="13" fill="#5b6779">فقد الضغط بيتجمع على طول المسار — والمروحة في الآخر بتدفعه كله</text>
+    </svg>
+  </div>
+  <div class="info-panel" id="info-21" style="margin-top:8px;"><span class="hint">كل اللي المروحة محتاجاه منك: <b>Q من العملية، مسار المجاري من اللياوت، وΔP السكرابر من المورد</b> — الباقي الشيت بيحسبه. دوس على أي جزء.</span></div>
+</section>
+
+<!-- ============ SLIDE 22: SOURCES & CAVEATS ============ -->
+<section class="slide" data-title="المصادر والتنبيهات">
+  <div class="kicker">الشريحة الأخيرة</div>
+  <h2>المعادلات جاية منين بالظبط — وإيه اللي لسه محتاج تأكيد</h2>
+  <div class="cols" style="margin-top:4px;">
+    <div class="col" style="flex:1.25;">
+      <table class="data">
+        <tr><th>المعادلة / الطريقة</th><th>المصدر</th></tr>
+        <tr><td>معامل الاحتكاك Swamee-Jain</td><td class="ltr" style="font-size:13.5px;">Swamee & Jain 1976, ASCE — doi.org/10.1061/jyceaj.0004544</td></tr>
+        <tr><td>فقد المواسير Darcy-Weisbach + K</td><td class="ltr" style="font-size:13.5px;">مرجع قياسي — Crane TP-410</td></tr>
+        <tr><td>NPSH المتاح</td><td class="ltr" style="font-size:13.5px;">mcnallyinstitute.org/11-html/11-12.html</td></tr>
+        <tr><td>قدرة الطلمبة والمروحة</td><td class="ltr" style="font-size:13.5px;">فيزياء قياسية Q·ΔP/η — fluidnetworkstudio.com</td></tr>
+        <tr><td>السير الناقل</td><td class="ltr" style="font-size:13.5px;">هيكل DIN 22101 — normsplash.com/Samples/DIN</td></tr>
+        <tr><td>السكرو CEMA 350</td><td class="ltr" style="font-size:13.5px;">دليل KWS — kwsmfg.com (SC-Eng-Guide PDF)</td></tr>
+        <tr><td>الروابط كاملة ومحدثة</td><td>شيت <span class="tag-wb">Sources</span> في الملف نفسه</td></tr>
+      </table>
+    </div>
+    <div class="col">
+      <div class="card orange">
+        <h3>لسه محتاج تأكيد من المورد أو المعمل</h3>
+        <ul style="font-size:15px; line-height:1.75; padding-right:18px;">
+          <li>نص معادلتي CEMA (صور في المرجع، مكتوبتين من معرفتنا)</li>
+          <li>معامل المادة MF للجير والـ MCP — من جدول CEMA/KWS</li>
+          <li>كفاءة الطلمبة والمروحة — منحنيات المورد</li>
+          <li>ضغط بخار الحمض (3 kPa مؤقت)</li>
+          <li>كل خلية معلّمة ESTIMATE في الشيت</li>
+        </ul>
+      </div>
+      <div class="card green" style="margin-top:10px;">
+        <h3>الخلاصة</h3>
+        <p style="font-size:15.5px; line-height:1.7;">الشيت + البرزنتيشن = حساب أولي محترم للميزانية وطلب عروض واضح. <b>التصميم النهائي دايماً من المورد</b> — وإنت كده سائل بالأرقام الصح.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ NAV ============ -->
+<div id="navbar">
+  <button id="tocbtn">☰ الفهرس</button>
+  <button id="prevbtn">‹ السابق</button>
+  <div id="navdots"></div>
+  <div id="slidenum">1 / 22</div>
+  <button id="nextbtn">التالي ›</button>
+</div>
+<div id="toc">
+  <button id="tocclose">✕ إغلاق</button>
+  <h2>فهرس البرزنتيشن</h2>
+  <div class="toc-grid" id="tocgrid"></div>
+</div>
+
+</div>
+<script>
+(function(){
+  // scale the fixed 1280x800 stage to fit any window
+  var deck=document.getElementById('deck');
+  function fit(){var s=Math.min(window.innerWidth/1280, window.innerHeight/800); if(s>1)s=1; deck.style.transform='scale('+s+')';}
+  window.addEventListener('resize',fit); fit();
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var dotsBox = document.getElementById('navdots');
+  var num = document.getElementById('slidenum');
+  var cur = 0;
+  slides.forEach(function(s,i){
+    var d = document.createElement('button');
+    d.className='dot'; d.title = s.getAttribute('data-title')||(''+(i+1));
+    d.addEventListener('click',function(){go(i);});
+    dotsBox.appendChild(d);
+  });
+  var dots = Array.prototype.slice.call(dotsBox.children);
+  function go(i){
+    if(i<0) i=0; if(i>=slides.length) i=slides.length-1;
+    slides[cur].classList.remove('active'); dots[cur].classList.remove('on');
+    cur=i;
+    slides[cur].classList.add('active'); dots[cur].classList.add('on');
+    num.textContent=(cur+1)+' / '+slides.length;
+    closeToc();
+  }
+  document.getElementById('nextbtn').addEventListener('click',function(){go(cur+1);});
+  document.getElementById('prevbtn').addEventListener('click',function(){go(cur-1);});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowLeft') go(cur+1);
+    else if(e.key==='ArrowRight') go(cur-1);
+    else if(e.key==='Escape') closeToc();
+  });
+  // TOC
+  var toc=document.getElementById('toc'), grid=document.getElementById('tocgrid');
+  var lastGroup=null;
+  slides.forEach(function(s,i){
+    var g=s.getAttribute('data-group');
+    if(g && g!==lastGroup){
+      var h=document.createElement('div'); h.className='toc-head'; h.textContent=g; grid.appendChild(h); lastGroup=g;
+    }
+    if(!g) lastGroup=null;
+    var b=document.createElement('button'); b.className='toc-item';
+    b.innerHTML=(i+1)+'. '+(s.getAttribute('data-title')||'');
+    if(g) b.innerHTML+='<small>'+g+'</small>';
+    b.addEventListener('click',function(){go(i);});
+    grid.appendChild(b);
+  });
+  function closeToc(){toc.classList.remove('open');}
+  document.getElementById('tocbtn').addEventListener('click',function(){toc.classList.add('open');});
+  document.getElementById('tocclose').addEventListener('click',closeToc);
+  // interactive diagram parts
+  var selected=null;
+  document.querySelectorAll('.part').forEach(function(p){
+    p.addEventListener('click',function(){
+      if(selected) selected.classList.remove('selected');
+      selected=p; p.classList.add('selected');
+      var slide=p.closest('.slide');
+      var panel=slide.querySelector('.info-panel');
+      if(panel) panel.innerHTML='<b>'+p.getAttribute('data-t')+'</b><br>'+p.getAttribute('data-i');
+    });
+  });
+  go(0);
+  // deep-link support: #5 opens slide 5
+  var h=parseInt((location.hash||'').replace('#',''),10);
+  if(!isNaN(h)) go(h-1);
+  window.addEventListener('hashchange',function(){var x=parseInt((location.hash||'').replace('#',''),10); if(!isNaN(x)) go(x-1);});
+})();
+</script>
+</body>
+                                       </html>
